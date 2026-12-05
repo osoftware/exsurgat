@@ -1,5 +1,7 @@
-import 'package:exsurgat/src/chant_document.dart';
+import 'package:exsurgat/exsurgat.dart';
+import 'package:exsurgat/internals.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xml/xml.dart';
 
 void main() {
   group('ChantDocument SVG font export', () {
@@ -40,6 +42,68 @@ void main() {
         isNotNull,
         reason: 'lyric should have font defined',
       );
+    });
+  });
+
+  group('SVG lyric positioning', () {
+    test('substring measurements match canvas across styled spans', () {
+      final canvas = ChantContext();
+      final svg = ChantContext(textMeasuringStrategy: .svg);
+      final canvasLyric = Lyric(
+        canvas,
+        'str<b>at</b>a',
+        LyricType.singleSyllable,
+      );
+      final svgLyric = Lyric(svg, 'str<b>at</b>a', LyricType.singleSyllable);
+
+      for (final length in [1, 3, 4, 5, 6]) {
+        expect(
+          svg.textMeasurer.measureSubstring(svgLyric, svg, length),
+          closeTo(
+            canvas.textMeasurer.measureSubstring(canvasLyric, canvas, length),
+            0.01,
+          ),
+          reason: 'prefix length $length',
+        );
+      }
+    });
+
+    test('exported lyrics align with canvas vowel positioning', () {
+      const source = '%%\n(c3)strata(g) <b>Do</b>minus(h) Ave(i)';
+      final canvas = ChantDocument.fromSource(source);
+      final svgContext = ChantContext(textMeasuringStrategy: .svg);
+      final svg = ChantDocument.fromSource(source, svgContext);
+      for (final document in [canvas, svg]) {
+        document.score
+          ..performLayout(document.ctxt)
+          ..layoutChantLines(document.ctxt, 800);
+      }
+
+      final canvasLyrics = canvas.score.notations
+          .expand((n) => n.lyrics)
+          .toList();
+      final svgLyrics = svg.score.notations.expand((n) => n.lyrics).toList();
+      final svgTexts = svg.score
+          .createSvgNode(svgContext)
+          .findAllElements('text')
+          .where((element) => element.getAttribute('class') == 'lyric')
+          .toList();
+      expect(svgLyrics.length, canvasLyrics.length);
+      expect(svgLyrics.length, greaterThan(1));
+      expect(svgTexts, hasLength(svgLyrics.length));
+      for (var i = 0; i < svgLyrics.length; i++) {
+        final lyric = svgLyrics[i];
+        expect(
+          lyric.origin.x,
+          closeTo(canvasLyrics[i].origin.x, 0.01),
+          reason: lyric.originalText,
+        );
+        expect(
+          double.parse(svgTexts[i].getAttribute('x')!),
+          closeTo(canvasLyrics[i].bounds.x, 0.01),
+          reason: lyric.originalText,
+        );
+      }
     });
   });
 }

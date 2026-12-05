@@ -158,7 +158,10 @@ final class SvgTextMeasurerStrategy extends TextMeasurer {
     for (final span in textElement.spans) {
       prev = cur;
       final t = span.text.slice(0, length == null ? null : length - consumed);
-      final p = span.buildParagraph(
+      final measuredSpan = t == span.text
+          ? span
+          : TextSpan(t, span.propertyArray, span.activeTags);
+      final p = measuredSpan.buildParagraph(
         ctxt,
         {
           'base-font-family': style['font'],
