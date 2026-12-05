@@ -1875,9 +1875,9 @@ class Gabc {
   static List<String> splitWords(String gabcNotations) {
     // A new word starts after `)` followed by whitespace \s. The lookahead must
     // accept lyric text containing spaces so it scans any non-`)` characters
-    // including spaces up to the next `(` or end.
+    // including spaces up to the next `(` or end. Also handle empty syllables.
     final wordDelimiter = RegExp(
-      r'(?<=\)(?:\s{1,8}))(?=[^\)\s][^\)]*(?:\(|$))',
+      r'(?<=\)(?:\s{1,8}))(?=(?:\()|(?:[^\)\s][^\)]*(?:\(|$)))',
     );
     return gabcNotations.split(wordDelimiter);
   }

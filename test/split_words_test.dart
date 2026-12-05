@@ -16,4 +16,17 @@ void main() {
     expect(words[1][0].rawLyrics, 'a b');
     expect(words[1][0].sourceIndex, 5);
   });
+
+  test('empty syllable after non-empty syllable starts new word', () {
+    // Bug: (c3) A(g) (:) should split into 3 words, not combine : into A word
+    final words = Gabc.splitWords('(c3) A(g) (:)');
+    expect(
+      words.length,
+      3,
+      reason: 'Should split into 3 words: clef, A word, : word',
+    );
+    expect(words[0], '(c3) ');
+    expect(words[1], 'A(g) ');
+    expect(words[2], '(:)');
+  });
 }
