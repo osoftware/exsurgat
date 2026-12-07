@@ -707,6 +707,133 @@ class Polish extends Language {
   }
 }
 
+class ChurchSlavonic extends Language {
+  static final List<String> vowels = ['a', 'e', 'i', 'o', 'u', 'ě'];
+  static final List<String> consonantDigraphs = ['dž', 'lj', 'nj'];
+  static final List<String> validOnsets = [
+    'bl',
+    'br',
+    'dr',
+    'fl',
+    'fr',
+    'gl',
+    'gr',
+    'kl',
+    'kr',
+    'pl',
+    'pr',
+    'sl',
+    'sm',
+    'sn',
+    'sp',
+    'st',
+    'sv',
+    'tr',
+    'vr',
+    'zd',
+    'zg',
+    'zv',
+    'šk',
+    'šl',
+    'šm',
+    'šn',
+    'šp',
+    'št',
+    'skl',
+    'skr',
+    'spl',
+    'spr',
+    'str',
+    'zdr',
+  ];
+
+  const ChurchSlavonic() : super('Church Slavonic');
+
+  bool isVowel(String c) => vowels.contains(c.toLowerCase());
+
+  List<String> _tokenize(String word) {
+    final tokens = <String>[];
+    final lower = word.toLowerCase();
+    int index = 0;
+
+    while (index < word.length) {
+      if (index + 2 <= word.length) {
+        final sequence = lower.substring(index, index + 2);
+        if (consonantDigraphs.contains(sequence)) {
+          tokens.add(word.substring(index, index + 2));
+          index += 2;
+          continue;
+        }
+      }
+      tokens.add(word[index]);
+      index++;
+    }
+
+    return tokens;
+  }
+
+  int _keepForCoda(List<String> cluster) {
+    if (cluster.length < 2) return 0;
+
+    for (int length = cluster.length; length > 1; length--) {
+      final onset = cluster.sublist(cluster.length - length).join();
+      if (validOnsets.contains(onset)) {
+        return cluster.length - length;
+      }
+    }
+
+    return cluster.length - 1;
+  }
+
+  @override
+  List<String> syllabifyWord(String word) {
+    if (word.isEmpty) return [];
+
+    final tokens = _tokenize(word);
+    final vowelIndices = <int>[];
+    for (int i = 0; i < tokens.length; i++) {
+      if (isVowel(tokens[i])) vowelIndices.add(i);
+    }
+
+    if (vowelIndices.isEmpty) return [word];
+
+    final syllables = <String>[];
+    int start = 0;
+    for (int i = 0; i < vowelIndices.length - 1; i++) {
+      final currentVowel = vowelIndices[i];
+      final nextVowel = vowelIndices[i + 1];
+      final cluster = tokens.sublist(currentVowel + 1, nextVowel);
+      final boundary = currentVowel + 1 + _keepForCoda(cluster);
+      syllables.add(tokens.sublist(start, boundary).join());
+      start = boundary;
+    }
+    syllables.add(tokens.sublist(start).join());
+    return syllables;
+  }
+
+  @override
+  VowelSegment findVowelSegment(
+    String s,
+    int startIndex, [
+    List<Map<String, int>>? ignore,
+  ]) {
+    for (int i = startIndex; i < s.length; i++) {
+      if (!isVowel(s[i])) continue;
+
+      final relativeIndex = i - startIndex;
+      final isIgnored =
+          ignore?.any(
+            (range) =>
+                range['index']! <= relativeIndex &&
+                range['endIndex']! > relativeIndex,
+          ) ??
+          false;
+      if (!isIgnored) return VowelSegment(true, i, 1);
+    }
+    return VowelSegment.notFound;
+  }
+}
+
 String makeLigature(String vowels) =>
     {
       'AE': "Æ",
