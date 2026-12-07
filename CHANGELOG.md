@@ -1,3 +1,11 @@
+## 0.4.1
+
+* FEATURE: Church-slavonic syllabifier.
+* BUGFIX: Recognize torculus resupinus and torculus resupinus flexus from
+  ascending-descending-ascending GABC note sequences.
+* BUGFIX: Treat empty syllable as a new word.
+* BUGFIX: Fix lyric misplacement in SVG export. 
+
 ## 0.4.0
 
 * BREAKING: `Tool` API now relies on `GestureRecognizer` instead of low level 
