@@ -1,6 +1,7 @@
 ## vNext
 
 * FEATURE: Support `language` header.
+* BUGFIX: Preserve other GABC header array entries when editing one entry.
 
 ## 0.4.1
 

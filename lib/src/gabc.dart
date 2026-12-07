@@ -232,9 +232,9 @@ class GabcHeader {
       }
       return;
     }
-    remove(key);
     final existing = this[arrayKey] as List?;
     final list = existing != null ? [...existing] : <String>[];
+    remove(key);
     while (list.length <= index) {
       list.add('');
     }
