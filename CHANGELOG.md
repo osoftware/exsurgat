@@ -1,3 +1,7 @@
+## vNext
+
+* FEATURE: Support `language` header.
+
 ## 0.4.1
 
 * FEATURE: Church-slavonic syllabifier.

@@ -24,6 +24,7 @@ import 'elements/text/drop_cap.dart';
 import 'elements/text/text_element.dart';
 import 'elements/text/titles.dart';
 import 'gabc.dart';
+import 'language.dart';
 import 'quick_svg.dart';
 
 /// A selection state for a [ChantScore], tracking which elements are selected
@@ -160,7 +161,7 @@ class ChantScore extends ChangeNotifier {
   List<ChantLayoutElement> notes = [];
 
   /// A flattened array of all notations in the score.
-  late List<ChantNotationElement> notations;
+  List<ChantNotationElement> notations = [];
 
   /// The number of staff lines (typically 4 for Gregorian chant).
   int staffLineCount = 4;
@@ -246,6 +247,15 @@ class ChantScore extends ChangeNotifier {
 
   /// Updates text elements horming the header.
   void updateHeader(ChantContext ctxt, GabcHeader? header) {
+    final language = resolveLanguage(header?['language']);
+    if (ctxt.defaultLanguage != language) {
+      ctxt.defaultLanguage = language;
+      needsLayout = true;
+      for (final notation in notations) {
+        notation.needsLayout = true;
+      }
+    }
+
     if (header != null) {
       titles = Titles(
         ctxt,

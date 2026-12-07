@@ -5,6 +5,7 @@ import 'chant_document_layout.dart';
 import 'chant_score.dart';
 import 'chant_theme.dart';
 import 'gabc.dart';
+import 'language.dart';
 
 /// A document containing a chant score, along with layout and theme settings.
 class ChantDocument extends ChangeNotifier {
@@ -98,21 +99,22 @@ class ChantDocument extends ChangeNotifier {
 
   /// Creates the document from a GABC source.
   factory ChantDocument.fromSource(String source, [ChantContext? ctxt]) {
-    ctxt = ctxt ?? ChantContext();
+    final context = ctxt ?? ChantContext();
 
     final header = GabcHeader.fromSource(source);
+    context.defaultLanguage = resolveLanguage(header['language']);
     final theme = ChantTheme.fromGabcHeader(header);
-    ctxt.theme = theme;
+    context.theme = theme;
     return ChantDocument._(
       source: source,
-      ctxt: ctxt,
+      ctxt: context,
       header: header,
       layout: ChantDocumentLayout.fromGabcHeader(header),
       theme: theme,
       score: ChantScore(
-        ctxt: ctxt,
+        ctxt: context,
         header: header,
-        words: Gabc.fromSource(ctxt, source),
+        words: Gabc.fromSource(context, source),
       ),
     );
   }
@@ -127,9 +129,9 @@ class ChantDocument extends ChangeNotifier {
     _theme = newTheme;
     _ctxt.theme = _theme;
 
+    _score.updateHeader(ctxt, _header);
     Gabc.updateAstFromSource(_ctxt, _score.words, source);
     _score.updateNotations(ctxt);
-    _score.updateHeader(ctxt, _header);
 
     if (themeChanged) {
       // Text metrics were measured with the old theme; force a full notation

@@ -8,6 +8,30 @@ class VowelSegment {
   static const notFound = VowelSegment(false, -1, -1);
 }
 
+/// Resolves a GABC language header value to a supported language.
+///
+/// Surrounding whitespace is ignored and matching is case-insensitive.
+/// Missing, empty, and unrecognized values resolve to [Latin].
+Language resolveLanguage(Object? headerValue) {
+  final normalized = headerValue is String
+      ? headerValue.trim().toLowerCase()
+      : '';
+
+  return switch (normalized) {
+    'english' || 'en' => const English(),
+    'polish' || 'pol' || 'pl' => const Polish(),
+    'spanish' || 'spa' || 'es' => const Spanish(),
+    'slavic' ||
+    'church slavic' ||
+    'church slavonic' ||
+    'old church slavonic' ||
+    'old slavonic' ||
+    'chu' ||
+    'cu' => const ChurchSlavonic(),
+    _ => const Latin(),
+  };
+}
+
 /// Language-specific syllabification service.
 abstract class Language {
   final String name;

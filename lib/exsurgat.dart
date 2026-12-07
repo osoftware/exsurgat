@@ -5,5 +5,14 @@ export 'src/chant_score.dart';
 export 'src/chant_theme.dart';
 export 'src/core.dart' show Scalar, Unit;
 export 'src/gabc.dart';
+export 'src/language.dart'
+    show
+        ChurchSlavonic,
+        English,
+        Language,
+        Latin,
+        Polish,
+        Spanish,
+        resolveLanguage;
 export 'src/widgets/chant_score_body.dart';
 export 'src/widgets/chant_score_view.dart';
