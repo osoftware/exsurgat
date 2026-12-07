@@ -20,6 +20,50 @@ mode:5
 %%
 Ex(aba)ur(dcd)gat(fg.) de(ab)us(fg.)
 ''';
+    test('Recognizes torculus resupinus and its flexus', () {
+      for (final entry in {'fifh': 4, 'fifhg': 5, 'fjfh': 4}.entries) {
+        final document = ChantDocument.fromSource('%%\n(c3) A(${entry.key})');
+        final neumes = document.score.notations.whereType<Neume>().toList();
+
+        expect(neumes, hasLength(1), reason: entry.key);
+        expect(
+          neumes.single,
+          entry.value == 4
+              ? isA<TorculusResupinus>()
+              : isA<TorculusResupinusFlexus>(),
+          reason: entry.key,
+        );
+        expect(neumes.single.notes, hasLength(entry.value));
+        document.score.performLayout(document.ctxt);
+        expect(neumes.single.bounds.width, greaterThan(0));
+      }
+    });
+
+    test('Limits torculus resupinus swash and preserves surrounding notes', () {
+      List<Neume> parse(String notes) => Gabc.fromSource(
+        ctxt,
+        '%%\n(c3) A($notes)',
+      ).expand((word) => word.notations).whereType<Neume>().toList();
+
+      final wide = parse('fkfh');
+      expect(wide, hasLength(2));
+      expect(wide[0], isA<Torculus>());
+      expect(wide[0].notes, hasLength(3));
+      expect(wide[1], isA<Punctum>());
+      expect(wide[1].notes, hasLength(1));
+
+      final surrounded = parse('avfifhh');
+      expect(surrounded, hasLength(3));
+      expect(surrounded[0], isA<Virga>());
+      expect(surrounded[1], isA<TorculusResupinus>());
+      expect(surrounded[2], isA<Punctum>());
+      expect(surrounded.map((neume) => neume.notes.length), [1, 4, 1]);
+
+      final marked = parse("fifh'").single;
+      expect(marked, isA<TorculusResupinus>());
+      expect(marked.notes.last.ictus!.positionHint, MarkingPositionHint.above);
+    });
+
     test('Keeps translation end after editing a later translation', () {
       const header = 'mode:5\n%%\n';
       final ast = Gabc.fromSource(

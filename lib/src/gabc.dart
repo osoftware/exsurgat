@@ -1405,7 +1405,7 @@ class Gabc {
       return unknownState;
     }
 
-    unknownState = UnknownState(createNeume, notes, currNoteIndex);
+    unknownState = UnknownState(createNeume);
 
     NeumeState state = unknownState;
 
@@ -1967,10 +1967,7 @@ sealed class NeumeState {
 }
 
 class UnknownState extends NeumeState {
-  UnknownState(super.createNeume, this.notes, this.currNoteIndex);
-
-  final List<Note> notes;
-  final int currNoteIndex;
+  UnknownState(super.createNeume);
 
   @override
   Neume neume() => Punctum();
@@ -1988,16 +1985,13 @@ class UnknownState extends NeumeState {
     } else if (hasFlag(currNote.shapeModifiers, NoteShapeModifiers.cavum)) {
       return createNeume(Punctum(), true);
     } else {
-      return PunctumState(createNeume, notes, currNoteIndex);
+      return PunctumState(createNeume);
     }
   }
 }
 
 class PunctumState extends NeumeState {
-  PunctumState(super.createNeume, this.notes, this.currNoteIndex);
-
-  final List<Note> notes;
-  final int currNoteIndex;
+  PunctumState(super.createNeume);
 
   @override
   Neume neume() => Punctum();
@@ -2022,7 +2016,7 @@ class PunctumState extends NeumeState {
       if (currNote.ictus != null) {
         currNote.ictus!.positionHint = MarkingPositionHint.above;
       }
-      return PodatusState(createNeume, notes, currNoteIndex);
+      return PodatusState(createNeume);
     } else if (currNote.staffPosition < prev.staffPosition) {
       if (prev.ictus != null) {
         prev.ictus!.positionHint = MarkingPositionHint.above;
@@ -2091,10 +2085,7 @@ class OriscusState extends NeumeState {
 }
 
 class PodatusState extends NeumeState {
-  PodatusState(super.createNeume, this.notes, this.currNoteIndex);
-
-  final List<Note> notes;
-  final int currNoteIndex;
+  PodatusState(super.createNeume);
 
   @override
   Neume neume() => Podatus();
@@ -2119,7 +2110,7 @@ class PodatusState extends NeumeState {
       if (currNote.shape == NoteShape.inclinatum) {
         return PesSubpunctisState(createNeume);
       } else {
-        return TorculusState(createNeume, notes, currNoteIndex);
+        return TorculusState(createNeume, prev);
       }
     } else {
       return createNeume(Podatus(), false);
@@ -2347,10 +2338,9 @@ class TristrophaState extends NeumeState {
 }
 
 class TorculusState extends NeumeState {
-  TorculusState(super.createNeume, this.notes, this.currNoteIndex);
+  TorculusState(super.createNeume, this.upperNote);
 
-  final List<Note> notes;
-  final int currNoteIndex;
+  final Note upperNote;
 
   @override
   Neume neume() => Torculus();
@@ -2359,11 +2349,7 @@ class TorculusState extends NeumeState {
   NeumeState handle(Note currNote, Note? prevNote, int notesRemaining) {
     if (currNote.shape == NoteShape.defaultShape &&
         currNote.staffPosition > prevNote!.staffPosition) {
-      final prevNoteButOne = currNoteIndex - 2 >= 0
-          ? notes[currNoteIndex - 2]
-          : null;
-      if (prevNoteButOne != null &&
-          prevNoteButOne.staffPosition - prevNote.staffPosition <= 4) {
+      if (upperNote.staffPosition - prevNote.staffPosition <= 4) {
         if (currNote.ictus != null) {
           currNote.ictus!.positionHint = MarkingPositionHint.above;
         }
