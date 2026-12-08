@@ -1,4 +1,5 @@
 import '../../../chant_context.dart';
+import '../../../core.dart';
 import '../../mora.dart';
 import '../chant_notation_element.dart';
 import 'neume_builder.dart';
@@ -28,6 +29,9 @@ class Neume extends ChantNotationElement {
       addNote(note);
     }
   }
+
+  @override
+  Rect get boundsForHitTest => bounds;
 
   void addNote(Note note) {
     note.neume = this;

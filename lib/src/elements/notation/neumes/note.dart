@@ -121,7 +121,6 @@ class Note extends ChantLayoutElement with BraceEnd {
 
   @override
   XmlElement createSvgNode(ChantContext ctxt, [ChantLayoutElement? source]) {
-    // TODO: investigate if this is even needed
     glyphVisualizer!.bounds = bounds.clone();
     svgNode = glyphVisualizer!.createSvgNode(ctxt, this);
     return svgNode!;

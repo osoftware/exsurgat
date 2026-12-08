@@ -801,7 +801,7 @@ abstract class Tool {
             if (element.boundsForHitTest.containsPoint(linePosition)) {
               if (element case Neume(:final notes)) {
                 for (final note in notes.reversed) {
-                  final noteBounds = note.bounds.copyWith(
+                  final noteBounds = note.boundsForHitTest.copyWith(
                     x: element.bounds.x + note.bounds.x,
                   );
                   if (noteBounds.containsPoint(linePosition)) {
