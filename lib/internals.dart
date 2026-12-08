@@ -8,6 +8,7 @@ export 'src/elements/mora.dart';
 export 'src/elements/visualizers/accent.dart';
 export 'src/elements/visualizers/ictus.dart';
 export 'src/elements/notation/accidental.dart';
+export 'src/elements/notation/chant_line_break.dart';
 export 'src/elements/notation/chant_notation_element.dart';
 export 'src/elements/notation/clefs.dart';
 export 'src/elements/notation/dividers.dart';
