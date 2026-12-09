@@ -5,6 +5,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { boardFile, fetchCommits, moveTask, readBoard, refreshBoard } from './board.mjs';
 import { startServer } from './server.mjs';
+import { requestTriage } from './triage.mjs';
 
 const home = await mkdtemp(path.join(os.tmpdir(), 'exsurgat-board-test-'));
 after(() => rm(home, { recursive: true, force: true }));
@@ -48,6 +49,21 @@ test('refresh preserves decisions and concurrent moves do not overwrite each oth
   await assert.rejects(moveTask(identity, { sha: sha(1), column: 'invalid' }, home));
 });
 
+test('task notes persist across refresh and moves and can be replaced or cleared', async () => {
+  const key = 'notes-workspace';
+  await refreshBoard(key, home, fakeGitHub([1]));
+  await moveTask(key, { sha: sha(1), column: 'Not Applicable', note: 'bug not replicated' }, home);
+  await refreshBoard(key, home, fakeGitHub([1, 2]));
+  await moveTask(key, { sha: sha(1), column: 'Triage' }, home);
+  assert.equal((await readBoard(key, home)).tasks[0].note, 'bug not replicated');
+  await moveTask(key, { sha: sha(1), column: 'Triage', note: 'Updated' }, home);
+  assert.equal((await readBoard(key, home)).tasks[0].note, 'Updated');
+  await moveTask(key, { sha: sha(1), column: 'Triage', note: '' }, home);
+  assert.equal((await readBoard(key, home)).tasks[0].note, '');
+  await assert.rejects(moveTask(key, { sha: sha(1), column: 'Triage', note: 123 }, home));
+  await assert.rejects(moveTask(key, { sha: sha(1), column: 'Triage', note: 'x'.repeat(1001) }, home));
+});
+
 test('corrupt data is reported and never overwritten', async () => {
   const file = boardFile(identity, home);
   await writeFile(file, '{"version": 999}');
@@ -69,11 +85,57 @@ test('HTTP moves persist when the board server is reopened', async () => {
     const response = await originalFetch(new URL('api/move', server.url), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Board-Token': token },
-      body: JSON.stringify({ sha: sha(4), column: 'Triage' })
+      body: JSON.stringify({ sha: sha(4), column: 'Not Applicable', note: 'bug not replicated' })
     });
+
     assert.equal(response.status, 200);
     await server.close();
     server = await startServer('server-test-workspace');
+    const task = (await server.getBoard()).tasks[0];
+    assert.equal(task.column, 'Not Applicable');
+    assert.equal(task.note, 'bug not replicated');
+  } finally {
+    if (server) await server.close();
+    globalThis.fetch = originalFetch;
+    if (previousHome === undefined) delete process.env.COPILOT_HOME;
+    else process.env.COPILOT_HOME = previousHome;
+  }
+});
+
+test('board triage moves request the current session once per transition', async () => {
+  const previousHome = process.env.COPILOT_HOME;
+  const originalFetch = globalThis.fetch;
+  process.env.COPILOT_HOME = home;
+  globalThis.fetch = fakeGitHub([5, 6]);
+  const messages = [];
+  const session = { send: async message => { messages.push(message); return 'message-id'; } };
+  let server;
+  try {
+    server = await startServer('triage-workspace', sha => requestTriage(session, 'triage-workspace', sha));
+    const page = await (await originalFetch(server.url)).text();
+    const token = page.match(/name="board-token" content="([a-f0-9]+)"/)[1];
+    const postMove = (taskSha, column) => originalFetch(new URL('api/move', server.url), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Board-Token': token },
+      body: JSON.stringify({ sha: taskSha, column })
+    });
+    const responses = await Promise.all([postMove(sha(5), 'Triage'), postMove(sha(5), 'Triage')]);
+    assert.ok(responses.every(response => response.status === 200));
+    assert.equal(messages.length, 1);
+    assert.match(messages[0].prompt, new RegExp(sha(5)));
+    assert.match(messages[0].prompt, /Exsurgat Backport Triage/);
+    assert.equal(messages[0].mode, 'enqueue');
+    await server.move({ sha: sha(6), column: 'Triage' });
+    assert.equal(messages.length, 1);
+    await postMove(sha(5), 'Backlog');
+    await postMove(sha(5), 'Triage');
+    assert.equal(messages.length, 2);
+
+    server.setTriageHandler(async () => { throw new Error('session disconnected'); });
+    await postMove(sha(5), 'Backlog');
+    const failed = await postMove(sha(5), 'Triage');
+    assert.equal(failed.status, 500);
+    assert.match((await failed.json()).error, /moved to Triage.*session disconnected/);
     assert.equal((await server.getBoard()).tasks[0].column, 'Triage');
   } finally {
     if (server) await server.close();

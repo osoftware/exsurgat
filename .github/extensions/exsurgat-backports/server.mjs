@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
-import { columns, moveTask, readBoard, refreshBoard } from './board.mjs';
+import { columns, moveTask, moveTaskWithTransition, readBoard, refreshBoard } from './board.mjs';
 
 const html = await readFile(new URL('index.html', import.meta.url), 'utf8');
 const script = await readFile(new URL('app.js', import.meta.url), 'utf8');
@@ -18,7 +18,7 @@ async function body(request) {
   let text = '';
   for await (const chunk of request) {
     text += chunk;
-    if (text.length > 4096) throw new Error('Request is too large.');
+    if (text.length > 16384) throw new Error('Request is too large.');
   }
   try {
     return JSON.parse(text);
@@ -27,7 +27,7 @@ async function body(request) {
   }
 }
 
-export async function startServer(identity) {
+export async function startServer(identity, onTriage) {
   if (!await readBoard(identity)) await refreshBoard(identity);
   const token = randomBytes(32).toString('hex');
   const getBoard = async () => {
@@ -38,6 +38,19 @@ export async function startServer(identity) {
   const refresh = async () => summary(await refreshBoard(identity));
   const move = async input => {
     const board = await moveTask(identity, input);
+    return summary(board);
+  };
+  const moveFromBoard = async input => {
+    const { board, previousColumn } = await moveTaskWithTransition(identity, input);
+    if (input.column === 'Triage' && previousColumn !== 'Triage') {
+      try {
+        if (!onTriage) throw new Error('No session is connected to this board.');
+        await onTriage(input.sha);
+      } catch (error) {
+        throw new Error(`Task moved to Triage, but delegation could not be confirmed: ${error instanceof Error ? error.message : String(error)}. Check the session before retrying.`);
+      }
+      return { ...summary(board), triageRequested: true };
+    }
     return summary(board);
   };
   const server = http.createServer(async (request, response) => {
@@ -69,7 +82,7 @@ export async function startServer(identity) {
             (!input || Array.isArray(input) || typeof input !== 'object' || Object.keys(input).length)) {
           throw new Error('Refresh expects an empty object.');
         }
-        const result = request.url === '/api/refresh' ? await refresh() : await move(input);
+        const result = request.url === '/api/refresh' ? await refresh() : await moveFromBoard(input);
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(result));
       } else {
@@ -90,6 +103,7 @@ export async function startServer(identity) {
     getBoard,
     refresh,
     move,
+    setTriageHandler: handler => { onTriage = handler; },
     close: () => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
   };
 }

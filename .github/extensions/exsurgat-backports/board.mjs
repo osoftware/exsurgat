@@ -28,7 +28,8 @@ function validateBoard(board, identity) {
       !Array.isArray(board.tasks) || typeof board.updatedAt !== 'string' ||
       !board.tasks.every(task => task && typeof task.sha === 'string' && shaPattern.test(task.sha) &&
         typeof task.title === 'string' && typeof task.message === 'string' &&
-        typeof task.date === 'string' && columns.includes(task.column)) ||
+        typeof task.date === 'string' && columns.includes(task.column) &&
+        (task.note === undefined || (typeof task.note === 'string' && task.note.length <= 1000))) ||
       new Set(board.tasks.map(task => task.sha)).size !== board.tasks.length) {
     throw new Error('Board data is corrupt or has an unsupported format; it was not overwritten.');
   }
@@ -133,16 +134,26 @@ export async function refreshBoard(identity, home, fetcher) {
   }, home);
 }
 
-export async function moveTask(identity, input, home) {
-  if (!input || Object.keys(input).some(key => !['sha', 'column'].includes(key)) ||
-      !shaPattern.test(input.sha || '') || !columns.includes(input.column)) {
-    throw new Error('Provide a full commit SHA and a valid column.');
+export async function moveTaskWithTransition(identity, input, home) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) ||
+      Object.keys(input).some(key => !['sha', 'column', 'note'].includes(key)) ||
+      typeof input.sha !== 'string' || !shaPattern.test(input.sha) || !columns.includes(input.column) ||
+      (input.note !== undefined && (typeof input.note !== 'string' || input.note.length > 1000))) {
+    throw new Error('Provide a full commit SHA, a valid column, and an optional note of at most 1000 characters.');
   }
-  return updateBoard(identity, board => {
+  let previousColumn;
+  const board = await updateBoard(identity, board => {
     if (!board) throw new Error('Board has not been initialized.');
     const task = board.tasks.find(item => item.sha === input.sha);
     if (!task) throw new Error('Commit is not on this board.');
+    previousColumn = task.column;
     task.column = input.column;
+    if (input.note !== undefined) task.note = input.note;
     return board;
   }, home);
+  return { board, previousColumn };
+}
+
+export async function moveTask(identity, input, home) {
+  return (await moveTaskWithTransition(identity, input, home)).board;
 }

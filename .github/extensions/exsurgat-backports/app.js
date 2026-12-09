@@ -7,6 +7,7 @@ const refreshButton = document.querySelector('#refresh');
 const filterElement = document.querySelector('#filter');
 const token = document.querySelector('meta[name="board-token"]').content;
 let board;
+let updateFailed = false;
 
 async function request(url, data) {
   const options = data === undefined ? {} : {
@@ -40,6 +41,8 @@ function render() {
       link.rel = 'noopener noreferrer';
       link.textContent = task.sha.slice(0, 8);
       details.append(link, document.createTextNode(` · ${task.date.slice(0, 10)}`));
+      const note = document.createElement('p');
+      if (task.note) note.textContent = `Note: ${task.note}`;
       const label = document.createElement('label');
       label.textContent = `Move ${task.sha.slice(0, 8)} to`;
       const select = document.createElement('select');
@@ -53,16 +56,24 @@ function render() {
       select.addEventListener('change', async () => {
         select.disabled = true;
         try {
-          await request('/api/move', { sha: task.sha, column: select.value });
-          await load(`Moved ${task.sha.slice(0, 8)}.`);
+          const result = await request('/api/move', { sha: task.sha, column: select.value });
+          await load(result.triageRequested
+            ? `Moved ${task.sha.slice(0, 8)}. Triage requested in the current session.`
+            : `Moved ${task.sha.slice(0, 8)}.`);
         } catch (error) {
-          select.value = column;
-          select.disabled = false;
-          statusElement.textContent = error.message;
+          try {
+            await load(error.message);
+          } catch (loadError) {
+            select.value = column;
+            select.disabled = false;
+            statusElement.textContent = `${error.message} Board reload failed: ${loadError.message}`;
+          }
         }
       });
       label.append(select);
-      card.append(title, details, label);
+      card.append(title, details);
+      if (task.note) card.append(note);
+      card.append(label);
       section.append(card);
     }
     boardElement.append(section);
@@ -88,4 +99,20 @@ refreshButton.addEventListener('click', async () => {
   }
 });
 filterElement.addEventListener('input', () => { if (board) render(); });
+setInterval(async () => {
+  try {
+    const latest = await request('/api/board');
+    if (JSON.stringify(latest) !== JSON.stringify(board)) {
+      board = latest;
+      render();
+      statusElement.textContent = 'Board updated.';
+    } else if (updateFailed) {
+      statusElement.textContent = 'Board connection restored.';
+    }
+    updateFailed = false;
+  } catch (error) {
+    updateFailed = true;
+    statusElement.textContent = `Unable to update board: ${error.message}`;
+  }
+}, 5000);
 load().catch(error => { statusElement.textContent = error.message; });

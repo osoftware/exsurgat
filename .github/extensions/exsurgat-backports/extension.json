@@ -28,7 +28,7 @@
         },
         {
           "name": "move_task",
-          "description": "Moves an upstream commit to a board column.",
+          "description": "Moves an upstream commit to a board column and optionally records a note.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -36,7 +36,8 @@
               "column": {
                 "type": "string",
                 "enum": ["Backlog", "Triage", "To Do", "In progress", "Done", "Not Applicable"]
-              }
+              },
+              "note": { "type": "string", "maxLength": 1000, "description": "Optional task note; omit to preserve the existing note." }
             },
             "required": ["sha", "column"],
             "additionalProperties": false

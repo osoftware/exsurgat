@@ -2,6 +2,7 @@ import { CanvasError, createCanvas, joinSession } from '@github/copilot-sdk/exte
 import declaration from './extension.json' with { type: 'json' };
 import { workspaceIdentity } from './board.mjs';
 import { startServer } from './server.mjs';
+import { requestTriage } from './triage.mjs';
 
 const instances = new Map();
 
@@ -34,12 +35,13 @@ await joinSession({
         }
       }
     })),
-    open: async ({ instanceId, input }) => {
+    open: async ({ instanceId, input, session }) => {
       try {
         const identity = await workspaceIdentity(input);
+        const onTriage = sha => requestTriage(session, identity, sha);
         let pending = instances.get(instanceId);
         if (!pending) {
-          pending = startServer(identity);
+          pending = startServer(identity, onTriage);
           instances.set(instanceId, pending);
         }
         let live;
@@ -50,6 +52,7 @@ await joinSession({
           throw error;
         }
         if (live.identity !== identity) throw new Error('This instance is already associated with another workspace.');
+        live.setTriageHandler(onTriage);
         await live.getBoard();
         return { url: live.url, title: 'Exsurgat Backports' };
       } catch (error) {

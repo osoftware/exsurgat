@@ -8,7 +8,27 @@ the public GitHub API and may fail if the network is unavailable or its
 unauthenticated rate limit is reached.
 
 Use each card's column selector to move it. The agent actions are `get_board`,
-`refresh`, and `move_task` (full commit SHA and column). Private board state
+`refresh`, and `move_task` (full commit SHA, column, and optional note). Notes
+are shown on cards; omitting the note preserves it and an empty note clears it.
+The open board periodically reloads changes made by agent actions.
+Select the workspace agent **Exsurgat Backport Triage** and provide a commit
+SHA to evaluate a task. Bugfix triage can leave an intentionally failing
+regression test when it confirms an unfixed bug; feature and refactor decisions
+require your approval.
+
+Ask to implement a triaged task by commit SHA to delegate it to the **Exsurgat
+Backporter** agent. It moves the task to In progress before implementation and
+to Done after verification.
+
+Moving a task into Triage using the board sends a request to the session that
+opened it to delegate that commit to the triage agent. The request is queued
+in that session, not a new session; check its conversation for the agent's
+results and questions. Agent action moves do not trigger delegation. A move
+already in Triage does not send another request. If sending fails, the task
+remains in Triage and the board reports the error; check the session before
+retrying to avoid duplicate work.
+
+Private board state
 is stored under the Copilot home's `extension-data/exsurgat-backport-board`
 directory, keyed by the canonical workspace path. This state is not shared
 through Git. If an interrupted writer leaves a `.lock` file, the board reports
