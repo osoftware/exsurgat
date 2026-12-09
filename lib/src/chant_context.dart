@@ -292,13 +292,20 @@ class ChantContext {
       defs[code] = QuickSvg.createFragment(
         'g',
         props,
-        QuickSvg.svgFragmentForGlyph(entry.value),
+        QuickSvg.svgFragmentForGlyph(
+          entry.value,
+          negativeFillColor: theme.negativeFillColor.toSvgString(),
+        ),
       );
       defsNode.children.add(
         QuickSvg.createNode(
           'g',
           props,
-          QuickSvg.nodesForGlyph(entry.value, QuickSvg.createNode),
+          QuickSvg.nodesForGlyph(
+            entry.value,
+            QuickSvg.createNode,
+            negativeFillColor: theme.negativeFillColor.toSvgString(),
+          ),
         ),
       );
     }

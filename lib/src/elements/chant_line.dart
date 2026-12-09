@@ -150,6 +150,7 @@ class ChantLine extends ChantLayoutElement {
     ];
     return Object.hash(
       ctxt.layoutEpoch,
+      ctxt.theme.negativeFillColor,
       selected,
       insertionCursor != null,
       insertionPreview,

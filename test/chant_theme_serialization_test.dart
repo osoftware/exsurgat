@@ -4,6 +4,41 @@ import 'package:exsurgat/exsurgat.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'negative fill color supports copying, equality and GABC round-trip',
+    () {
+      const color = Color(0x80123456);
+      final defaults = ChantTheme();
+      expect(defaults.negativeFillColor, const Color(0xFFFFFFFF));
+      final theme = defaults.copyWith(negativeFillColor: color);
+      expect(theme, isNot(defaults));
+      expect(theme, ChantTheme(negativeFillColor: color));
+      expect(theme.hashCode, ChantTheme(negativeFillColor: color).hashCode);
+
+      final header = GabcHeader.fromSource(
+        'negative-fill-color: #111111;\n%%\n',
+      );
+      theme.updateHeader(header);
+      expect(header['negative-fill-color'], '#12345680');
+      expect(
+        ChantTheme.fromGabcHeader(GabcHeader.fromSource('$header')),
+        theme,
+      );
+      defaults.updateHeader(header);
+      expect(header['negative-fill-color'], isNull);
+      expect(ChantTheme.fromGabcHeader(header), defaults);
+      expect(
+        ChantTheme.fromGabcHeader(
+          GabcHeader.fromSource('negative-fill-color: invalid;\n%%\n'),
+        ).negativeFillColor,
+        defaults.negativeFillColor,
+      );
+      final document = ChantDocument.fromSource('%%\nA(gr)');
+      document.theme = theme;
+      expect(ChantDocument.fromSource('$document').theme, theme);
+    },
+  );
+
   test('theme color serialization preserves leading zero alpha', () {
     for (final color in [
       const Color(0x00123456),

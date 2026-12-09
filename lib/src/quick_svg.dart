@@ -50,7 +50,10 @@ class QuickSvg {
     return node;
   }
 
-  static String svgFragmentForGlyph(Glyph glyph) {
+  static String svgFragmentForGlyph(
+    Glyph glyph, {
+    String negativeFillColor = '#fff',
+  }) {
     final buffer = StringBuffer();
     for (final path in glyph.paths) {
       final name = path.data.isNotEmpty ? 'path' : 'g';
@@ -59,20 +62,24 @@ class QuickSvg {
         attrs['d'] = path.data;
       }
       if (path.type == 'negative') {
-        attrs['fill'] = '#fff';
+        attrs['fill'] = negativeFillColor;
       }
       buffer.write(createNode(name, attrs).toXmlString());
     }
     return buffer.toString();
   }
 
-  static List<T> nodesForGlyph<T>(Glyph glyph, NodeMaker<T> make) {
+  static List<T> nodesForGlyph<T>(
+    Glyph glyph,
+    NodeMaker<T> make, {
+    String negativeFillColor = '#fff',
+  }) {
     final nodes = <T>[];
     for (final path in glyph.paths) {
       final props = <String, dynamic>{};
       props['d'] = path.data;
       if (path.type == 'negative') {
-        props['fill'] = '#fff';
+        props['fill'] = negativeFillColor;
       }
       final name = path.data.isNotEmpty ? 'path' : 'g';
       nodes.add(make(name, props));

@@ -379,12 +379,31 @@ class ChantTheme {
   late final TextStyleDefinition choralSign;
   late final TextStyleDefinition lyric;
   late final TextStyleDefinition translation;
+
+  /// Text color for the main body of the chant.
   final Color textColor;
+
+  /// Text color for rubrics, such as instructions.
   final Color rubricColor;
+
+  /// Fill color for neume glyphs.
   final Color neumeColor;
+
+  /// Fill color for negative glyph paths, such as the hollow in a punctum cavum.
+  ///
+  /// Match this color to the rendered background; it does not create a
+  /// transparent cutout.
+  final Color negativeFillColor;
+
+  /// Color of the staff lines.
   final Color staffLineColor;
+
+  /// Color of the dividers (pauses).
   final Color dividerLineColor;
+
+  /// Color used to indicate selection.
   final Color selectionColor;
+
   final double minLedgerSeparation;
   final double minSpaceAboveStaff;
   final double minSpaceBelowStaff;
@@ -409,6 +428,7 @@ class ChantTheme {
     this.textColor = ChantColors.nigric,
     this.rubricColor = ChantColors.rubric,
     this.neumeColor = ChantColors.nigric,
+    this.negativeFillColor = const Color(0xFFFFFFFF),
     this.staffLineColor = ChantColors.rubric,
     this.dividerLineColor = ChantColors.nigric,
     this.selectionColor = ChantColors.caeruleus,
@@ -459,6 +479,7 @@ class ChantTheme {
     Color? textColor,
     Color? rubricColor,
     Color? neumeColor,
+    Color? negativeFillColor,
     Color? staffLineColor,
     Color? dividerLineColor,
     Color? selectionColor,
@@ -484,6 +505,7 @@ class ChantTheme {
     textColor: textColor ?? this.textColor,
     rubricColor: rubricColor ?? this.rubricColor,
     neumeColor: neumeColor ?? this.neumeColor,
+    negativeFillColor: negativeFillColor ?? this.negativeFillColor,
     staffLineColor: staffLineColor ?? this.staffLineColor,
     dividerLineColor: dividerLineColor ?? this.dividerLineColor,
     selectionColor: selectionColor ?? this.selectionColor,
@@ -513,6 +535,7 @@ class ChantTheme {
       textColor == other.textColor &&
       rubricColor == other.rubricColor &&
       neumeColor == other.neumeColor &&
+      negativeFillColor == other.negativeFillColor &&
       staffLineColor == other.staffLineColor &&
       dividerLineColor == other.dividerLineColor &&
       selectionColor == other.selectionColor &&
@@ -540,6 +563,7 @@ class ChantTheme {
     textColor,
     rubricColor,
     neumeColor,
+    negativeFillColor,
     staffLineColor,
     dividerLineColor,
     selectionColor,
@@ -581,6 +605,11 @@ class ChantTheme {
       'neume-color',
       neumeColor.toSvgString(),
       kDefaultTheme.neumeColor.toSvgString(),
+    );
+    header.put(
+      'negative-fill-color',
+      negativeFillColor.toSvgString(),
+      kDefaultTheme.negativeFillColor.toSvgString(),
     );
     header.put(
       'staff-line-color',
@@ -697,6 +726,10 @@ class ChantTheme {
       textColor: header.readColor('text-color', ChantColors.nigric),
       rubricColor: header.readColor('rubric-color', ChantColors.rubric),
       neumeColor: header.readColor('neume-color', ChantColors.nigric),
+      negativeFillColor: header.readColor(
+        'negative-fill-color',
+        const Color(0xFFFFFFFF),
+      ),
       staffLineColor: header.readColor('staff-line-color', ChantColors.rubric),
       dividerLineColor: header.readColor(
         'divider-line-color',

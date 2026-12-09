@@ -64,21 +64,36 @@ class GlyphVisualizer extends ChantLayoutElement {
     ctxt.defs[glyphCode!.code] = QuickSvg.createFragment(
       'g',
       getDefProps(ctxt),
-      QuickSvg.svgFragmentForGlyph(glyph!),
+      QuickSvg.svgFragmentForGlyph(
+        glyph!,
+        negativeFillColor: ctxt.theme.negativeFillColor.toSvgString(),
+      ),
     );
     ctxt.defsNode.children.add(
       QuickSvg.createNode(
         'g',
         getDefProps(ctxt),
-        QuickSvg.nodesForGlyph(glyph!, QuickSvg.createNode),
+        QuickSvg.nodesForGlyph(
+          glyph!,
+          QuickSvg.createNode,
+          negativeFillColor: ctxt.theme.negativeFillColor.toSvgString(),
+        ),
       ),
     );
     ctxt.makeDefs.add(
-      () => QuickSvg.createSvgTree('g', {
-        'id': registeredCode.code,
-        'class': 'glyph',
-        if (ctxt.scaleDefs) 'transform': 'scale(${ctxt.glyphScaling})',
-      }, QuickSvg.nodesForGlyph(registeredGlyph, QuickSvg.createSvgTree)),
+      () => QuickSvg.createSvgTree(
+        'g',
+        {
+          'id': registeredCode.code,
+          'class': 'glyph',
+          if (ctxt.scaleDefs) 'transform': 'scale(${ctxt.glyphScaling})',
+        },
+        QuickSvg.nodesForGlyph(
+          registeredGlyph,
+          QuickSvg.createSvgTree,
+          negativeFillColor: ctxt.theme.negativeFillColor.toSvgString(),
+        ),
+      ),
     );
   }
 
@@ -118,7 +133,7 @@ class GlyphVisualizer extends ChantLayoutElement {
   Paint _getPathPaint(GlyphPath path, ChantContext ctxt) {
     final paint = Paint();
     if (path.type == 'negative') {
-      return paint..color = const Color(0xFFFFFFFF);
+      return paint..color = ctxt.theme.negativeFillColor;
     }
     late final selectedColor = ctxt.theme.selectionColor;
     late final defaultColor = ctxt.theme.neumeColor;

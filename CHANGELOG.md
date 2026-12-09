@@ -1,5 +1,7 @@
 ## vNext
 
+* FEATURE: Configure negative glyph fill with `ChantTheme.negativeFillColor`
+  and the `negative-fill-color` GABC header.
 * FEATURE: Support `language` header.
 * FEATURE: Decouple staff height from glyph size.
 * BUGFIX: Preserve other GABC header array entries when editing one entry.
