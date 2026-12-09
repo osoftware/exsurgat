@@ -23,6 +23,15 @@ class GlyphVisualizer extends ChantLayoutElement {
   Glyph? glyph;
   String? align;
 
+  bool get _isPorrectus => switch (glyphCode) {
+    .porrectus1 || .porrectus2 || .porrectus3 || .porrectus4 => true,
+    _ => false,
+  };
+
+  double _verticalScaling(ChantContext ctxt) => _isPorrectus
+      ? ctxt.staffInterval / ctxt.glyphPunctumWidth
+      : ctxt.glyphScaling;
+
   void setGlyph(ChantContext ctxt, GlyphCode glyphCode) {
     if (this.glyphCode != glyphCode) {
       this.glyphCode = glyphCode;
@@ -35,13 +44,13 @@ class GlyphVisualizer extends ChantLayoutElement {
 
     origin = core.Point(
       glyph!.origin.x * ctxt.glyphScaling,
-      glyph!.origin.y * ctxt.glyphScaling,
+      glyph!.origin.y * _verticalScaling(ctxt),
     );
     bounds = core.Rect.fromXYWH(
       0,
       -origin.y,
       glyph!.bounds.width * ctxt.glyphScaling,
-      glyph!.bounds.height * ctxt.glyphScaling,
+      glyph!.bounds.height * _verticalScaling(ctxt),
     );
 
     align = glyph!.align;
@@ -50,6 +59,8 @@ class GlyphVisualizer extends ChantLayoutElement {
   void registerGlyph(ChantContext ctxt) {
     if (ctxt.defs.containsKey(glyphCode!.code)) return;
 
+    final registeredCode = glyphCode!;
+    final registeredGlyph = glyph!;
     ctxt.defs[glyphCode!.code] = QuickSvg.createFragment(
       'g',
       getDefProps(ctxt),
@@ -63,11 +74,11 @@ class GlyphVisualizer extends ChantLayoutElement {
       ),
     );
     ctxt.makeDefs.add(
-      () => QuickSvg.createSvgTree(
-        'g',
-        getDefProps(ctxt),
-        QuickSvg.nodesForGlyph(glyph!, QuickSvg.createSvgTree),
-      ),
+      () => QuickSvg.createSvgTree('g', {
+        'id': registeredCode.code,
+        'class': 'glyph',
+        if (ctxt.scaleDefs) 'transform': 'scale(${ctxt.glyphScaling})',
+      }, QuickSvg.nodesForGlyph(registeredGlyph, QuickSvg.createSvgTree)),
     );
   }
 
@@ -95,7 +106,7 @@ class GlyphVisualizer extends ChantLayoutElement {
     final y = bounds.y + origin.y;
     ctxt.canvas.save();
     ctxt.canvas.translate(x, y);
-    ctxt.canvas.scale(ctxt.glyphScaling, ctxt.glyphScaling);
+    ctxt.canvas.scale(ctxt.glyphScaling, _verticalScaling(ctxt));
 
     for (final path in glyph!.paths) {
       ctxt.canvas.drawSvgPath(path.data, _getPathPaint(path, ctxt));
@@ -111,12 +122,7 @@ class GlyphVisualizer extends ChantLayoutElement {
     }
     late final selectedColor = ctxt.theme.selectionColor;
     late final defaultColor = ctxt.theme.neumeColor;
-    bool porrectus = <GlyphCode>[
-      .porrectus1,
-      .porrectus2,
-      .porrectus3,
-      .porrectus4,
-    ].contains(glyphCode);
+    final porrectus = _isPorrectus;
     if (porrectus) {
       final current = parent as Note;
       final notes = current.neume!.notes;
@@ -173,12 +179,7 @@ class GlyphVisualizer extends ChantLayoutElement {
   ]) {
     String className = '';
     String? id;
-    bool porrectus = <GlyphCode>[
-      .porrectus1,
-      .porrectus2,
-      .porrectus3,
-      .porrectus4,
-    ].contains(glyphCode);
+    final porrectus = _isPorrectus;
     if (porrectus) {
       var notes = (source as Note).neume!.notes;
       var noteIndex = notes.indexOf(source);
@@ -210,6 +211,10 @@ class GlyphVisualizer extends ChantLayoutElement {
       className += ' clef';
     }
 
+    final scaleY = _verticalScaling(ctxt);
+    final svgScaleY = ctxt.scaleDefs
+        ? (porrectus ? 1 / ctxt.glyphMultiplier : 1.0)
+        : scaleY;
     return <String, dynamic>{
       'xlink:href': '#$glyphCode',
       'class': className,
@@ -224,9 +229,12 @@ class GlyphVisualizer extends ChantLayoutElement {
           ? bounds.x + origin.x
           : (bounds.x + origin.x) / ctxt.glyphScaling,
       'y': ctxt.scaleDefs
-          ? bounds.y + origin.y
-          : (bounds.y + origin.y) / ctxt.glyphScaling,
-      if (!ctxt.scaleDefs) 'transform': 'scale(${ctxt.glyphScaling})',
+          ? (bounds.y + origin.y) / svgScaleY
+          : (bounds.y + origin.y) / scaleY,
+      if (ctxt.scaleDefs && porrectus)
+        'transform': 'scale(1,$svgScaleY)'
+      else if (!ctxt.scaleDefs)
+        'transform': 'scale(${ctxt.glyphScaling},$svgScaleY)',
     };
   }
 }

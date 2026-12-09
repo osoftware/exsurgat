@@ -60,7 +60,6 @@ class ChantContext {
 
     activeClef = null;
 
-    setGlyphScaling(1.0 / 16.0);
     setMergeAnnotationWithTextLeft(true);
 
     this.theme = theme ?? ChantTheme();
@@ -72,6 +71,7 @@ class ChantContext {
     _theme = value;
     _setStyles(_theme);
     _setRubricColor(_theme.rubricColor);
+    setGlyphScaling(_theme.glyphSize, _theme.glyphMultiplier);
   }
 
   StylingMode stylingMode;
@@ -113,6 +113,11 @@ class ChantContext {
   String syllableConnector = '-';
   bool scaleDefs = true;
   double glyphScaling = 1.0;
+  double _glyphMultiplier = 1.0;
+
+  /// The glyph scale relative to the staff scale.
+  double get glyphMultiplier => _glyphMultiplier;
+
   double staffInterval = 0;
   double staffLineWeight = 0;
   double neumeLineWeight = 0;
@@ -253,19 +258,17 @@ class ChantContext {
   }
 
   /// Sets the size of the staff and indirectly size of neumes.
-  ///
-  /// [glyphMultiplier] scales glyphs independently of the staff height.
-  void setStaffHeight(double staffHeight, [double glyphMultiplier = 1.0]) {
+  void setStaffHeight(double staffHeight, [double? glyphMultiplier]) {
     setGlyphScaling(staffHeight / 600, glyphMultiplier);
   }
 
   /// Sets the size of the neumes as a [scale] factor of Punctum width.
   ///
   /// Indirectly affects the height of the staff.
-  ///
-  /// [glyphMultiplier] scales glyphs independently of staff spacing.
-  void setGlyphScaling(double scale, [double glyphMultiplier = 1.0]) {
-    glyphScaling = scale * glyphMultiplier;
+  void setGlyphScaling(double scale, [double? glyphMultiplier]) {
+    final multiplier = glyphMultiplier ?? theme.glyphMultiplier;
+    _glyphMultiplier = multiplier;
+    glyphScaling = scale * multiplier;
     staffInterval = glyphPunctumWidth * scale;
     staffLineWeight = (5 * staffInterval / 8).ceil() / 5;
     neumeLineWeight = staffLineWeight;
@@ -278,8 +281,26 @@ class ChantContext {
 
   void _rebuildGlyphDefinitions() {
     defsNode.children.clear();
-    for (final makeDef in makeDefs) {
-      makeDef();
+    for (final entry in glyphs.entries) {
+      final code = entry.key.code;
+      if (!defs.containsKey(code)) continue;
+      final props = {
+        'id': code,
+        'class': 'glyph',
+        if (scaleDefs) 'transform': 'scale($glyphScaling)',
+      };
+      defs[code] = QuickSvg.createFragment(
+        'g',
+        props,
+        QuickSvg.svgFragmentForGlyph(entry.value),
+      );
+      defsNode.children.add(
+        QuickSvg.createNode(
+          'g',
+          props,
+          QuickSvg.nodesForGlyph(entry.value, QuickSvg.createNode),
+        ),
+      );
     }
   }
 

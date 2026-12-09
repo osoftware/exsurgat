@@ -44,7 +44,8 @@ class NeumeBuilder {
     final needsLine =
         withLineTo &&
         lastNote != null &&
-        (lineIsHanging ||
+        (ctxt.glyphMultiplier < 1 ||
+            lineIsHanging ||
             (lastNote!.glyphVisualizer != null &&
                 lastNote!.glyphVisualizer!.align == 'right') ||
             (lastNote!.staffPosition - note.staffPosition).abs() > 1);
@@ -141,7 +142,10 @@ class NeumeBuilder {
       lowerGlyph = GlyphCode.punctumQuadratum;
       upperGlyph = GlyphCode.punctumQuadratumDesLiquescent;
     } else {
-      final diff = upper.staffPosition - lower.staffPosition;
+      final diff =
+          upper.staffPosition -
+          lower.staffPosition +
+          (ctxt.glyphMultiplier <= 0.85 ? 1 : 0);
       lowerGlyph = diff > 1
           ? GlyphCode.podatusLower
           : GlyphCode.podatusLowerShort;
@@ -299,7 +303,8 @@ class NeumeBuilder {
   void withPorrectusSwash({required Note start, required Note end}) {
     final needsLine =
         lastNote != null &&
-        (lineIsHanging ||
+        (ctxt.glyphMultiplier < 1 ||
+            lineIsHanging ||
             (lastNote!.glyphVisualizer != null &&
                 lastNote!.glyphVisualizer!.align == 'right') ||
             (lastNote!.staffPosition - start.staffPosition).abs() > 1);

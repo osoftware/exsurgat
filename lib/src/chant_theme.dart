@@ -390,6 +390,16 @@ class ChantTheme {
   final double minSpaceBelowStaff;
   final double spaceBetweenSystems;
 
+  /// Base glyph scale relative to the Punctum width.
+  ///
+  /// Indirectly affects staff size.
+  final double glyphSize;
+
+  /// Glyph scale relative to [glyphSize].
+  ///
+  /// Does not affect staff size.
+  final double glyphMultiplier;
+
   /// Number of lines the drop cap spans, from 0 to 4. 0 disables the drop cap.
   final int initialLines;
 
@@ -406,6 +416,8 @@ class ChantTheme {
     this.minSpaceAboveStaff = kDefaultMinSpaceAboveStaff,
     this.minSpaceBelowStaff = kDefaultMinSpaceBelowStaff,
     this.spaceBetweenSystems = kDefaultSpaceBetweenSystems,
+    this.glyphSize = kDefaultGlyphSize,
+    this.glyphMultiplier = kDefaultGlyphMultiplier,
     int initialLines = kDefaultInitialLines,
     TextStyleDefinition? supertitle,
     TextStyleDefinition? title,
@@ -454,6 +466,8 @@ class ChantTheme {
     double? minSpaceAboveStaff,
     double? minSpaceBelowStaff,
     double? spaceBetweenSystems,
+    double? glyphSize,
+    double? glyphMultiplier,
     int? initialLines,
     TextStyleDefinition? supertitle,
     TextStyleDefinition? title,
@@ -477,6 +491,8 @@ class ChantTheme {
     minSpaceAboveStaff: minSpaceAboveStaff ?? this.minSpaceAboveStaff,
     minSpaceBelowStaff: minSpaceBelowStaff ?? this.minSpaceBelowStaff,
     spaceBetweenSystems: spaceBetweenSystems ?? this.spaceBetweenSystems,
+    glyphSize: glyphSize ?? this.glyphSize,
+    glyphMultiplier: glyphMultiplier ?? this.glyphMultiplier,
     initialLines: initialLines ?? this.initialLines,
     supertitle: supertitle ?? this.supertitle,
     title: title ?? this.title,
@@ -504,6 +520,8 @@ class ChantTheme {
       minSpaceAboveStaff == other.minSpaceAboveStaff &&
       minSpaceBelowStaff == other.minSpaceBelowStaff &&
       spaceBetweenSystems == other.spaceBetweenSystems &&
+      glyphSize == other.glyphSize &&
+      glyphMultiplier == other.glyphMultiplier &&
       initialLines == other.initialLines &&
       supertitle == other.supertitle &&
       title == other.title &&
@@ -529,6 +547,8 @@ class ChantTheme {
     minSpaceAboveStaff,
     minSpaceBelowStaff,
     spaceBetweenSystems,
+    glyphSize,
+    glyphMultiplier,
     initialLines,
     supertitle,
     title,
@@ -596,6 +616,12 @@ class ChantTheme {
       'space-between-systems',
       '$spaceBetweenSystems',
       '${kDefaultTheme.spaceBetweenSystems}',
+    );
+    header.put('glyph-size', '$glyphSize', '${kDefaultTheme.glyphSize}');
+    header.put(
+      'glyph-multiplier',
+      '$glyphMultiplier',
+      '${kDefaultTheme.glyphMultiplier}',
     );
     header.put(
       'initial-lines',
@@ -696,6 +722,11 @@ class ChantTheme {
         'space-between-systems',
         kDefaultSpaceBetweenSystems,
       ),
+      glyphSize: header.readDouble('glyph-size', kDefaultGlyphSize),
+      glyphMultiplier: header.readDouble(
+        'glyph-multiplier',
+        kDefaultGlyphMultiplier,
+      ),
       initialLines: initialLines,
       supertitle: style('supertitle'),
       title: style('title'),
@@ -717,6 +748,8 @@ const double kDefaultMinLedgerSeparation = 2;
 const double kDefaultMinSpaceAboveStaff = 2;
 const double kDefaultMinSpaceBelowStaff = 1;
 const double kDefaultSpaceBetweenSystems = 1.5;
+const double kDefaultGlyphSize = 1.0 / 16.0;
+const double kDefaultGlyphMultiplier = 1.0;
 const int kDefaultInitialLines = 1;
 
 const kDefaultBaseTextStyle = BaseTextStyle(

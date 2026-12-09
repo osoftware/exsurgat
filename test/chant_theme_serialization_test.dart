@@ -17,6 +17,17 @@ void main() {
     }
   });
 
+  test('glyph scaling values survive header round-trip', () {
+    final theme = ChantTheme(glyphSize: 0.08, glyphMultiplier: 1.5);
+    final header = GabcHeader.fromSource('%%\n');
+
+    theme.updateHeader(header);
+
+    expect(header['glyph-size'], '0.08');
+    expect(header['glyph-multiplier'], '1.5');
+    expect(ChantTheme.fromGabcHeader(GabcHeader.fromSource('$header')), theme);
+  });
+
   test('updateHeader replaces all theme values and preserves other fields', () {
     final header = GabcHeader.fromSource(
       'title: Example;\ninitial-lines: 3;\n'
