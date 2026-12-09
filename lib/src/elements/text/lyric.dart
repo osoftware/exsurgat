@@ -41,6 +41,7 @@ class LyricArray {
             lyric.bounds.width +
             (presumeConnectorNeeded &&
                     lyric.allowsConnector &&
+                    !lyric.preventConnector &&
                     !lyric.needsConnector
                 ? lyric.getConnectorWidth()
                 : 0),
@@ -115,6 +116,7 @@ class Lyric extends TextElement {
     centerStartIndex = -1;
     centerLength = text.length;
     needsConnector = false;
+    preventConnector = false;
     language = null;
     if (allowsConnector) {
       connectorSpan = TextSpan(ctxt.syllableConnector, [], []);
@@ -128,6 +130,7 @@ class Lyric extends TextElement {
   int centerStartIndex = -1;
   int centerLength = 0;
   bool needsConnector = false;
+  bool preventConnector = false;
   bool elidesToNext = false;
   double widthWithoutConnector = 0;
   double vowelSegmentWidth = 0;
@@ -145,8 +148,12 @@ class Lyric extends TextElement {
     forceConnector = force && allowsConnector;
   }
 
+  void setPreventConnector(bool prevent) {
+    preventConnector = prevent && allowsConnector;
+  }
+
   void setNeedsConnector([bool needs = false, double? width]) {
-    if (needs || (forceConnector ?? false)) {
+    if ((needs || (forceConnector ?? false)) && !preventConnector) {
       needsConnector = true;
       if (width != null) {
         setConnectorWidth(width);

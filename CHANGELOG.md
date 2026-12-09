@@ -1,7 +1,9 @@
 ## vNext
 
 * FEATURE: Support `language` header.
+* FEATURE: Decouple staff height from glyph size.
 * BUGFIX: Preserve other GABC header array entries when editing one entry.
+* BUGFIX: Suppress syllable connectors after en or em dashes.
 
 ## 0.4.1
 

@@ -64,6 +64,63 @@ Ex(aba)ur(dcd)gat(fg.) de(ab)us(fg.)
       expect(marked.notes.last.ictus!.positionHint, MarkingPositionHint.above);
     });
 
+    test('Em dash suppresses connector without changing word spacing', () {
+      final words = Gabc.fromSource(ctxt, '%%\nA—(g)ve(g)');
+      final lyrics = words.single.notations
+          .expand((notation) => notation.lyrics)
+          .toList();
+
+      expect(words, hasLength(1));
+      expect(lyrics, hasLength(2));
+      expect(lyrics.first.originalText, 'A—');
+      expect(lyrics.first.lyricType, LyricType.beginningSyllable);
+      expect(lyrics.first.allowsConnector, isTrue);
+      expect(lyrics.first.preventConnector, isTrue);
+      expect(
+        LyricArray.getRight([lyrics.first], true),
+        LyricArray.getRight([lyrics.first]),
+      );
+      lyrics.first.setNeedsConnector(true);
+      expect(lyrics.first.needsConnector, isFalse);
+      expect(lyrics.last.lyricType, LyricType.endingSyllable);
+    });
+
+    test('En dash suppresses connector within a word', () {
+      final words = Gabc.fromSource(ctxt, '%%\nA–(g)ve–(g)ma(g)');
+      final lyrics = words.single.notations
+          .expand((notation) => notation.lyrics)
+          .toList();
+
+      expect(words, hasLength(1));
+      expect(lyrics, hasLength(3));
+      expect(lyrics.map((lyric) => lyric.originalText), ['A–', 've–', 'ma']);
+      expect(lyrics.map((lyric) => lyric.lyricType), [
+        LyricType.beginningSyllable,
+        LyricType.middleSyllable,
+        LyricType.endingSyllable,
+      ]);
+      for (final lyric in lyrics.take(2)) {
+        expect(lyric.allowsConnector, isTrue);
+        expect(lyric.preventConnector, isTrue);
+        expect(
+          LyricArray.getRight([lyric], true),
+          LyricArray.getRight([lyric]),
+        );
+        lyric.setNeedsConnector(true);
+        expect(lyric.needsConnector, isFalse);
+      }
+    });
+
+    test('En dash inside lyric does not suppress connector', () {
+      final words = Gabc.fromSource(ctxt, '%%\nA–b(g)ve(g)');
+      final lyric = words.single.notations.first.lyrics.single;
+
+      expect(lyric.originalText, 'A–b');
+      expect(lyric.preventConnector, isFalse);
+      lyric.setNeedsConnector(true);
+      expect(lyric.needsConnector, isTrue);
+    });
+
     test('Keeps translation end after editing a later translation', () {
       const header = 'mode:5\n%%\n';
       final ast = Gabc.fromSource(

@@ -1010,8 +1010,10 @@ class Gabc {
   ) {
     var elides = false;
     var forceConnector = false;
+    var preventConnector = false;
     if (text.length > 1) {
-      if (text[text.length - 1] == '-') {
+      final lastChar = text.substring(text.length - 1);
+      if (lastChar == '-') {
         forceConnector = true;
         if (lyricType == LyricType.endingSyllable) {
           lyricType = LyricType.middleSyllable;
@@ -1019,13 +1021,16 @@ class Gabc {
           lyricType = LyricType.beginningSyllable;
         }
         text = text.substring(0, text.length - 1);
-      } else if (text[text.length - 1] == ' ') {
+      } else if (lastChar == ' ') {
         if (lyricType == LyricType.middleSyllable) {
           lyricType = LyricType.endingSyllable;
         } else if (lyricType == LyricType.beginningSyllable) {
           lyricType = LyricType.singleSyllable;
         }
         text = text.substring(0, text.length - 1);
+      } else if (lastChar == '—' || lastChar == '–') {
+        // Keep the dash in the lyric, but suppress the following connector.
+        preventConnector = true;
       } else if (RegExp(r'<\/i>$').hasMatch(text)) {
         // must be an elision
         elides = true;
@@ -1046,6 +1051,7 @@ class Gabc {
     );
     lyric.elidesToNext = elides;
     if (forceConnector) lyric.setForceConnector(true);
+    if (preventConnector) lyric.setPreventConnector(true);
 
     return lyric;
   }
