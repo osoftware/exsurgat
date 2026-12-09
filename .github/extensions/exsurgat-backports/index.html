@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="board-token" content="__TOKEN__">
+  <title>Exsurgat Backports</title>
+  <style>
+    :root { color-scheme: light dark; font: 14px system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+    h1 { font-size: 1.4rem; margin: 0; }
+    h2 { font-size: 1rem; margin: 0 0 .75rem; }
+    button, input, select { font: inherit; padding: .35rem; }
+    :focus-visible { outline: 3px solid #589fff; outline-offset: 2px; }
+    .hint { margin: .5rem 0; }
+    #status { min-height: 1.4em; }
+    #board { display: grid; grid-template-columns: repeat(6, minmax(16rem, 1fr)); gap: .75rem; overflow-x: auto; align-items: start; }
+    section { border: 1px solid #8888; border-radius: .5rem; padding: .75rem; min-height: 8rem; }
+    article { border: 1px solid #8888; border-radius: .35rem; padding: .65rem; margin-bottom: .6rem; overflow-wrap: anywhere; }
+    article p { margin: .4rem 0; }
+    article label { display: block; margin-top: .5rem; }
+    article select { width: 100%; }
+    a { color: light-dark(#0057a8, #8fc4ff); }
+  </style>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Exsurgat Backports</h1>
+    <button id="refresh" type="button">Refresh upstream commits</button>
+    <label>Filter commits <input id="filter" type="search" placeholder="Title or SHA"></label>
+  </header>
+  <p class="hint">Commits after exsurge v1.24.2. Move a task using its column selector.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <main id="board" aria-label="Backport board"></main>
+</body>
+</html>

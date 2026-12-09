@@ -204,7 +204,7 @@ class ChantContext {
     final scaled = scaleDefs;
     if (this.scaleDefs != scaled) {
       this.scaleDefs = scaled;
-      setGlyphScaling(glyphScaling);
+      _rebuildGlyphDefinitions();
     }
   }
 
@@ -253,15 +253,19 @@ class ChantContext {
   }
 
   /// Sets the size of the staff and indirectly size of neumes.
-  void setStaffHeight(double staffHeight) {
-    setGlyphScaling(staffHeight / 600);
+  ///
+  /// [glyphMultiplier] scales glyphs independently of the staff height.
+  void setStaffHeight(double staffHeight, [double glyphMultiplier = 1.0]) {
+    setGlyphScaling(staffHeight / 600, glyphMultiplier);
   }
 
   /// Sets the size of the neumes as a [scale] factor of Punctum width.
   ///
   /// Indirectly affects the height of the staff.
-  void setGlyphScaling(double scale) {
-    glyphScaling = scale;
+  ///
+  /// [glyphMultiplier] scales glyphs independently of staff spacing.
+  void setGlyphScaling(double scale, [double glyphMultiplier = 1.0]) {
+    glyphScaling = scale * glyphMultiplier;
     staffInterval = glyphPunctumWidth * scale;
     staffLineWeight = (5 * staffInterval / 8).ceil() / 5;
     neumeLineWeight = staffLineWeight;
@@ -269,6 +273,10 @@ class ChantContext {
     episemaLineWeight = neumeLineWeight * 1.25;
     intraNeumeSpacing = staffInterval / 2.0;
 
+    _rebuildGlyphDefinitions();
+  }
+
+  void _rebuildGlyphDefinitions() {
     defsNode.children.clear();
     for (final makeDef in makeDefs) {
       makeDef();

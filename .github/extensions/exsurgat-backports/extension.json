@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "exsurgat-backport-board",
+      "displayName": "Exsurgat Backports",
+      "description": "Organizes upstream exsurge commits for backporting to exsurgat.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspacePath": {
+            "type": "string",
+            "description": "Absolute path to the exsurgat workspace."
+          }
+        },
+        "required": ["workspacePath"],
+        "additionalProperties": false
+      },
+      "actions": [
+        {
+          "name": "get_board",
+          "description": "Returns the current board and its tasks."
+        },
+        {
+          "name": "refresh",
+          "description": "Adds new upstream commits to Backlog without changing existing task columns."
+        },
+        {
+          "name": "move_task",
+          "description": "Moves an upstream commit to a board column.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sha": { "type": "string" },
+              "column": {
+                "type": "string",
+                "enum": ["Backlog", "Triage", "To Do", "In progress", "Done", "Not Applicable"]
+              }
+            },
+            "required": ["sha", "column"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ]
+}
