@@ -605,7 +605,7 @@ class ChantLine extends ChantLayoutElement {
     final lastIndex = notationsStartIndex + numNotationsOnLine;
 
     for (int i = notationsStartIndex; i < lastIndex; i++) {
-      notations[i].draw(ctxt);
+      if (notations[i] != custos) notations[i].draw(ctxt);
     }
 
     startingClef!.draw(ctxt);
@@ -706,7 +706,9 @@ class ChantLine extends ChantLayoutElement {
     final lastIndex = notationsStartIndex + numNotationsOnLine;
 
     for (int i = notationsStartIndex; i < lastIndex; i++) {
-      inner.add(element(notations[i], ctxt));
+      if (notations[i] != custos) {
+        inner.add(element(notations[i], ctxt));
+      }
     }
 
     if (custos != null) {
