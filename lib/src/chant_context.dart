@@ -14,6 +14,7 @@ import 'glyphs.dart';
 import 'language.dart';
 import 'quick_svg.dart';
 import 'text_measurer.dart';
+import 'text_measurement_cache.dart';
 
 /// [ChantContext] manages theming and internal state necessary for layout and rendering.
 class ChantContext {
@@ -159,6 +160,22 @@ class ChantContext {
   /// cached pictures are discarded after any relayout.
   int layoutEpoch = 0;
 
+  /// The revision of the text cache for this context.
+  int textCacheEpoch = 0;
+
+  /// Cached text measurements for this context.
+  final TextMeasurementCache textMeasurementCache = TextMeasurementCache();
+
+  /// Clears text measurements and invalidates cached text rendering.
+  ///
+  /// Call this after loading fonts outside Flutter's system font notifications.
+  /// Relayout the score afterwards to refresh existing bounds and line breaks.
+  void clearTextCache() {
+    textMeasurementCache.clear();
+    textCacheEpoch++;
+    layoutEpoch++;
+  }
+
   late Canvas canvas;
 
   BracePoint? lastStartBrace;
@@ -265,6 +282,7 @@ class ChantContext {
   ///
   /// Indirectly affects the height of the staff.
   void setGlyphScaling(double scale, [double? glyphMultiplier]) {
+    clearTextCache();
     final multiplier = glyphMultiplier ?? theme.glyphMultiplier;
     _glyphMultiplier = multiplier;
     glyphScaling = scale * multiplier;

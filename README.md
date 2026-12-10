@@ -67,6 +67,11 @@ For a non-scrollable widget that fills available space, use `ChantScoreBody` ins
 
 Use `ChantTheme` to customize fonts, sizes and colors of the sheet.
 
+Text measurements are cached per `ChantContext`. Flutter system-font change
+notifications invalidate the cache automatically. After loading fonts without
+such a notification, call `context.clearTextCache()`. In either case, relayout
+the score to update existing bounds and line breaks.
+
 ```dart
 ChantScoreView(
   gabc: source,

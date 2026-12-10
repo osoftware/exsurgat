@@ -73,6 +73,18 @@ void main() {
       expect(title.numLines, 6);
     },
   );
+
+  test('wrapping searches long lines without measuring every word', () {
+    final measurer = _FixedWidthTextMeasurer();
+    final context = ChantContext()..textMeasurer = measurer;
+    final words = List.filled(256, 'word').join(' ');
+    final title = Title(context, words);
+    measurer.measurements = 0;
+    title.setMaxWidth(context, 10000);
+    expect(_lines(title).join(' '), words);
+    expect(_lines(title), hasLength(2));
+    expect(measurer.measurements, lessThan(40));
+  });
 }
 
 List<String> _lines(TextElement element) {
@@ -87,6 +99,7 @@ List<String> _lines(TextElement element) {
 }
 
 class _FixedWidthTextMeasurer extends TextMeasurer {
+  int measurements = 0;
   @override
   TextBoundsAlign get align => TextBoundsAlign.top;
 
@@ -96,6 +109,7 @@ class _FixedWidthTextMeasurer extends TextMeasurer {
     ChantContext context, [
     int? length,
   ]) {
+    measurements++;
     var remaining = length ?? textElement.text.length;
     var lineWidth = 0;
     var maxLineWidth = 0;

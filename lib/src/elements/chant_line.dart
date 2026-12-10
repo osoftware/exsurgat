@@ -9,6 +9,7 @@ import '../core.dart';
 import '../drawing.dart';
 import '../glyphs.dart';
 import '../quick_svg.dart';
+import '../text_measurer.dart' show textFontGeneration;
 import 'brace_point.dart';
 import 'chant_layout_element.dart';
 import 'horizontal_episema.dart';
@@ -153,6 +154,7 @@ class ChantLine extends ChantLayoutElement {
     ];
     return Object.hash(
       ctxt.layoutEpoch,
+      textFontGeneration,
       ctxt.theme.negativeFillColor,
       selected,
       insertionCursor != null,

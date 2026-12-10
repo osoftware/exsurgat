@@ -1,5 +1,6 @@
 ## vNext
 
+* PERFORMANCE: Cache text measurements.
 * FEATURE: Support Gregorio soft accidentals (`X`, `Y`, and `##`) with
   line-aware visibility.
 * FEATURE: Configure negative glyph fill with `ChantTheme.negativeFillColor`

@@ -1,8 +1,104 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/painting.dart' show PaintingBinding;
+
 import 'chant_context.dart';
+import 'chant_theme.dart';
 import 'core.dart';
 import 'elements/text/text_element.dart';
+import 'text_measurement_key.dart';
+
+int _fontGeneration = 0;
+bool _listeningForFonts = false;
+
+/// The current generation of the system font collection.
+int get textFontGeneration {
+  if (!_listeningForFonts) {
+    try {
+      PaintingBinding.instance.systemFonts.addListener(() => _fontGeneration++);
+      _listeningForFonts = true;
+    } on AssertionError {
+      // Measurement can also be used before Flutter initializes its binding.
+    } on TypeError {
+      // Retry after a binding becomes available.
+    }
+  }
+  return _fontGeneration;
+}
+
+/// Snapshots the inputs used to construct a paragraph's text style.
+List<Object?> textStyleCacheValues(
+  Map<String, dynamic> props,
+  ChantContext ctxt,
+  double? resize,
+) {
+  final size = props['font-size'] ?? props['base-font-size'];
+  final resolvedSize = size is FontSize
+      ? size.resolve((props['base-font-size'] as num).toDouble(), ctxt)
+      : (size as num).toDouble();
+  final features = props['font-variant'] as List<ui.FontFeature>?;
+  return [
+    resolvedSize,
+    resize,
+    props['font-family'] ?? props['base-font-family'],
+    props['font-style'],
+    props['font-weight'],
+    props['fill'] ?? ctxt.theme.textColor,
+    props['text-decoration'],
+    props['line-height'],
+    features?.length,
+    ...?features,
+  ];
+}
+
+Rect _cachedBounds(
+  TextElement element,
+  ChantContext ctxt,
+  int? length,
+  TextMeasuringStrategy strategy,
+  Rect Function() measure,
+) {
+  final cache = ctxt.textMeasurementCache;
+  final generation = textFontGeneration;
+  if (cache.fontGeneration != generation) {
+    cache.bounds.clear();
+    cache.fontGeneration = generation;
+  }
+  final style = ctxt.textStyles[element.cssClass]!;
+  final extra = element.getExtraStyleProperties(ctxt);
+  final values = <Object?>[
+    strategy,
+    length,
+    element.textAnchor,
+    _parseCssLength(extra['textLength']),
+    element.spans.length,
+  ];
+  var consumed = 0;
+  for (final span in element.spans) {
+    final text = span.text.slice(0, length == null ? null : length - consumed);
+    final props = {
+      'base-font-family': style['font'],
+      'base-font-size': style['size'],
+      ...style,
+      ...extra,
+      ...span.properties,
+    };
+    values.addAll([
+      text,
+      span.newLine,
+      ...textStyleCacheValues(props, ctxt, element.resize),
+    ]);
+    consumed += text.length;
+    if (consumed == length) break;
+  }
+  final key = TextMeasurementKey(values);
+  final hit = cache.bounds[key];
+  if (hit != null) return hit;
+  final result = measure();
+  if (cache.bounds.length >= 20000) cache.bounds.clear();
+  cache.bounds[key] = result;
+  return result;
+}
 
 enum TextMeasuringStrategy {
   /// Measuring strategy that makes sense when positioning elements for SVG export.
@@ -62,6 +158,7 @@ abstract class TextMeasurer {
       ui.TextAlign.start,
       textElement.resize,
     )..layout(ui.ParagraphConstraints(width: double.infinity));
+    textElement.spans.first.invalidateParagraphLayout();
     final metrics = paragraph.getLineMetricsAt(0)!;
     return metrics.ascent;
   }
@@ -95,7 +192,7 @@ final class CanvasTextMeasurerStrategy extends TextMeasurer {
     TextElement textElement,
     ChantContext ctxt, [
     int? length,
-  ]) {
+  ]) => _cachedBounds(textElement, ctxt, length, .canvas, () {
     if (length == 0) return Rect.fromXYWH(0, 0, 0, 0);
 
     int consumed = 0;
@@ -133,7 +230,7 @@ final class CanvasTextMeasurerStrategy extends TextMeasurer {
     height = p.height;
 
     return Rect.fromXYWH(0, 0, width, height);
-  }
+  });
 }
 
 /// Measuring strategy that makes sense when positioning elements for SVG export.
@@ -146,7 +243,7 @@ final class SvgTextMeasurerStrategy extends TextMeasurer {
     TextElement textElement,
     ChantContext ctxt, [
     int? length,
-  ]) {
+  ]) => _cachedBounds(textElement, ctxt, length, .svg, () {
     if (length == 0) return Rect.fromXYWH(0, 0, 0, 0);
 
     int consumed = 0;
@@ -182,6 +279,7 @@ final class SvgTextMeasurerStrategy extends TextMeasurer {
         // now we can read intrinsic width
         p.layout(ui.ParagraphConstraints(width: p.maxIntrinsicWidth));
       }
+      measuredSpan.invalidateParagraphLayout();
       late final double width, height, baseline;
       if (p.numberOfLines > 0) {
         final metrics = p.getLineMetricsAt(0)!;
@@ -209,7 +307,7 @@ final class SvgTextMeasurerStrategy extends TextMeasurer {
     }
 
     return box ?? cur;
-  }
+  });
 }
 
 extension on ui.ParagraphBuilder {

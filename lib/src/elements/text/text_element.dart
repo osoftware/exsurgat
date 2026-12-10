@@ -9,6 +9,8 @@ import '../../drawing.dart';
 import '../../glyphs.dart' as glyphs;
 import '../../language.dart' show addAccent, makeLigature;
 import '../../quick_svg.dart';
+import '../../text_measurer.dart';
+import '../../text_measurement_key.dart';
 import '../chant_layout_element.dart';
 import 'drop_cap.dart';
 import 'lyric.dart';
@@ -540,11 +542,26 @@ abstract class TextElement extends ChantLayoutElement {
         var removed = 0;
         while (lineStart < matches.length) {
           // Find first match whose line would be too wide. Break at prior match.
-          var index = lineStart + 1;
-          while (index < matches.length &&
-              measureSubstring(ctxt, matches[index].start - removed) <= max) {
-            index++;
+          bool isWider(int index) =>
+              measureSubstring(ctxt, matches[index].start - removed) > max;
+          var low = lineStart + 1;
+          var high = low;
+          var step = 1;
+          while (high < matches.length && !isWider(high)) {
+            low = high + 1;
+            high += step;
+            step *= 2;
           }
+          high = high.clamp(0, matches.length);
+          while (low < high) {
+            final middle = (low + high) ~/ 2;
+            if (isWider(middle)) {
+              high = middle;
+            } else {
+              low = middle + 1;
+            }
+          }
+          final index = low;
           if (index >= matches.length) break;
 
           final lastMatch = matches[index - 1];
@@ -871,6 +888,11 @@ class TextSpan {
   /// Width the cached paragraph was last laid out with.
   double _lastLayoutWidth = -1;
 
+  /// Marks a cached paragraph as needing layout before drawing.
+  void invalidateParagraphLayout() {
+    _lastLayoutWidth = -1;
+  }
+
   TextSpan(
     String text,
     this.propertyArray,
@@ -925,21 +947,14 @@ class TextSpan {
   ]) {
     // The paragraph depends only on the text and its style inputs; cache it
     // so repeated draws (hover, pan/zoom) skip ParagraphBuilder entirely.
-    final key = Object.hash(
+    final key = TextMeasurementKey([
+      ctxt,
+      ctxt.textCacheEpoch,
+      textFontGeneration,
       _text,
       textAlign,
-      resize,
-      extraProps['fill'] ?? ctxt.theme.textColor,
-      extraProps['font-size'],
-      extraProps['base-font-size'],
-      extraProps['font-family'],
-      extraProps['base-font-family'],
-      extraProps['font-style'],
-      extraProps['font-weight'],
-      extraProps['font-variant'],
-      extraProps['text-decoration'],
-      extraProps['line-height'],
-    );
+      ...textStyleCacheValues(extraProps, ctxt, resize),
+    ]);
     final cached = _cachedParagraph;
     if (cached != null && _cachedParagraphKey == key) return cached;
 
