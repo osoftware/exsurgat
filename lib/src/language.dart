@@ -378,6 +378,12 @@ class Spanish extends Language {
     "que",
     "qui",
     "quo",
+    "gué",
+    "guí",
+    "quá",
+    "qué",
+    "quí",
+    "quó",
   ];
 
   const Spanish() : super("Spanish");
@@ -493,22 +499,25 @@ class Spanish extends Language {
   ]) {
     String workingString = s.toLowerCase();
 
-    for (var d in diphthongs) {
-      int index = workingString.indexOf(d, startIndex);
-      if (index >= 0) {
-        if (d[0] == "u" && index > 0) {
-          String tripthong = s.substring(index - 1, index + 2).toLowerCase();
-          if (uDiphthongExceptions.contains(tripthong)) {
-            return findVowelSegment(s, index + 1);
-          }
-        }
-        return VowelSegment(true, index, d.length);
+    for (int index = startIndex; index < workingString.length; index++) {
+      // Skip a silent u between g/q and a vowel, including accented forms.
+      if (workingString[index] == "u" &&
+          index > 0 &&
+          index + 1 < workingString.length &&
+          uDiphthongExceptions.contains(
+            workingString.substring(index - 1, index + 2),
+          )) {
+        continue;
       }
-    }
 
-    for (var v in vowels) {
-      int index = workingString.indexOf(v, startIndex);
-      if (index >= 0) return VowelSegment(true, index, 1);
+      if (index + 1 < workingString.length &&
+          diphthongs.contains(workingString.substring(index, index + 2))) {
+        return VowelSegment(true, index, 2);
+      }
+
+      if (isVowel(workingString[index])) {
+        return VowelSegment(true, index, 1);
+      }
     }
 
     return VowelSegment.notFound;
