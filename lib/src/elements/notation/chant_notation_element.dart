@@ -13,6 +13,7 @@ import '../chant_line.dart';
 import '../text/above_lines_text.dart';
 import '../text/lyric.dart';
 import '../text/translation_text.dart';
+import 'area_boundary.dart';
 
 /// Element that corresponds to a part of [sourceGabc] notation.
 class ChantNotationElement extends ChantLayoutElement {
@@ -27,6 +28,12 @@ class ChantNotationElement extends ChantLayoutElement {
   int sourceLength = 0;
   bool? firstOfSyllable;
   bool? firstOfParentheses;
+
+  /// Gregorio's euouae area boundaries at this notation.
+  AreaBoundary? euouae;
+
+  /// Gregorio's no-line-break area boundaries at this notation.
+  AreaBoundary? noLineBreak;
 
   /// Whether parsing resets accidentals immediately before this notation.
   bool resetsAccidentalsBefore = false;

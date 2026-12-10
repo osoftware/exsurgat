@@ -5,6 +5,7 @@ import '../../core.dart';
 import '../../language.dart';
 import '../notation/chant_notation_element.dart';
 import 'drop_cap.dart';
+import 'lyric_protrusion.dart';
 import 'text_element.dart';
 
 enum LyricType {
@@ -135,6 +136,12 @@ class Lyric extends TextElement {
   bool needsConnector = false;
   bool preventConnector = false;
   bool elidesToNext = false;
+
+  /// Whether Gregorio's `<clear>` control applies to this lyric.
+  bool clear = false;
+
+  /// The part of this lyric marked by Gregorio's `<pr>` control.
+  LyricProtrusion? protrusion;
   double widthWithoutConnector = 0;
   double vowelSegmentWidth = 0;
   double? connectorWidth;

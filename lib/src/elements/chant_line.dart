@@ -871,6 +871,8 @@ class ChantLine extends ChantLayoutElement {
             lyric.sourceIndex,
           );
           newLyric.elidesToNext = lyric.elidesToNext;
+          newLyric.clear = lyric.clear;
+          newLyric.protrusion = lyric.protrusion;
           // Keep the hidden original finite so it remains valid in SVG.
           // A later layout recalculates its position.
           lyric.bounds = lyric.bounds.copyWith(

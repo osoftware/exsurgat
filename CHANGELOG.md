@@ -1,5 +1,7 @@
 ## vNext
 
+* BUGFIX: Read Gregorio `<eu>`, `<nlba>`, `<clear>`, and `<pr>` lyric controls
+  instead of rendering them as text.
 * BUGFIX: Read Gregorio multi-line GABC header values and recognize `%%+`
   header delimiters; serialize multi-line values with `;;`.
 * BUGFIX: Under Chi-Rho clefs, notes on spaces without an explicit `9` now

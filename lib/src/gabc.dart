@@ -9,6 +9,7 @@ import 'elements/brace_point.dart';
 import 'elements/horizontal_episema.dart';
 import 'elements/mora.dart';
 import 'elements/notation/accidental.dart';
+import 'elements/notation/area_boundary.dart';
 import 'elements/notation/chant_line_break.dart';
 import 'elements/notation/chant_notation_element.dart';
 import 'elements/notation/clefs.dart';
@@ -17,6 +18,7 @@ import 'elements/notation/dividers.dart';
 import 'elements/notation/neumes.dart';
 import 'elements/notation/text_only.dart';
 import 'elements/text.dart';
+import 'elements/text/lyric_protrusion.dart';
 import 'elements/visualizers.dart';
 import 'glyphs.dart';
 import 'trailing_space.dart';
@@ -28,6 +30,121 @@ final RegExp _syllablesRegex = RegExp(
 final RegExp _altTranslationRegex = RegExp(
   r'<alt>(.*?)<\/alt>|\[(alt:)?(.*?)\]',
 );
+final RegExp _lyricAreaTagRegex = RegExp(r'<(\/)?(eu|nlba)>');
+final RegExp _lyricClearRegex = RegExp(r'<\s*clear\s*\/?\s*>');
+final RegExp _lyricProtrusionRegex = RegExp(
+  r'<\s*pr\s*(?::\s*(\d*\.?\d+|\d+\.)\s*)?\/?\s*>',
+);
+final RegExp _lyricControlRegex = RegExp(
+  r'<\s*clear\s*\/?\s*>|<\s*pr\s*(?::\s*(\d*\.?\d+|\d+\.)\s*)?\/?\s*>',
+);
+
+class _SyllableAreas {
+  AreaBoundary? euouae;
+  AreaBoundary? noLineBreak;
+}
+
+void _setAreaBoundaries(
+  List<ChantNotationElement> items,
+  _SyllableAreas areas,
+) {
+  if (items.isEmpty) return;
+
+  void setStart(
+    AreaBoundary? area,
+    AreaBoundary? existing,
+    void Function(AreaBoundary) set,
+  ) {
+    if (area?.start == true) {
+      set(AreaBoundary(start: true, end: existing?.end ?? area?.end));
+    }
+  }
+
+  void setEnd(
+    AreaBoundary? area,
+    AreaBoundary? existing,
+    void Function(AreaBoundary) set,
+  ) {
+    if (area?.end == true) {
+      set(AreaBoundary(start: existing?.start ?? area?.start, end: true));
+    }
+  }
+
+  setStart(
+    areas.euouae,
+    items.first.euouae,
+    (area) => items.first.euouae = area,
+  );
+  setEnd(areas.euouae, items.last.euouae, (area) => items.last.euouae = area);
+  setStart(
+    areas.noLineBreak,
+    items.first.noLineBreak,
+    (area) => items.first.noLineBreak = area,
+  );
+  setEnd(
+    areas.noLineBreak,
+    items.last.noLineBreak,
+    (area) => items.last.noLineBreak = area,
+  );
+}
+
+String _readSyllableControls(String text, _SyllableAreas areas) {
+  final printedText = text
+      .replaceAllMapped(_lyricAreaTagRegex, (match) {
+        final closing = match[1] != null;
+        final name = match[2] == 'eu' ? 'euouae' : 'noLineBreak';
+        final current = name == 'euouae' ? areas.euouae : areas.noLineBreak;
+        final boundary = AreaBoundary(
+          start: closing ? current?.start : true,
+          end: closing ? true : current?.end,
+        );
+        if (name == 'euouae') {
+          areas.euouae = boundary;
+        } else {
+          areas.noLineBreak = boundary;
+        }
+        return '';
+      })
+      .replaceAll(_lyricClearRegex, '')
+      .replaceAll(_lyricProtrusionRegex, '');
+  return printedText != text && printedText.trim().isEmpty ? '' : printedText;
+}
+
+int _leadingLyricMarkupLength(String text) {
+  var offset = 0;
+  var sourceLength = 0;
+  while (offset < text.length) {
+    final areaTag = _lyricAreaTagRegex.matchAsPrefix(text, offset);
+    if (areaTag != null) {
+      sourceLength += areaTag[0]!.length;
+      offset = areaTag.end;
+      continue;
+    }
+    final lyricControl = _lyricControlRegex.matchAsPrefix(text, offset);
+    if (lyricControl != null) {
+      offset = lyricControl.end;
+      continue;
+    }
+    final match = _altTranslationRegex.matchAsPrefix(text, offset);
+    if (match == null) break;
+    sourceLength += match[0]!.length;
+    offset = match.end;
+  }
+  return sourceLength;
+}
+
+int _lyricTextIndex(ChantContext ctxt, Lyric lyric, int index) {
+  final prefix = ctxt.textStyles['lyric']?['prefix'];
+  if (prefix is String) index += prefix.length;
+  var textIndex = 0;
+  for (final span in lyric.spans) {
+    if (index < span.index + span.text.length) {
+      return textIndex + (index > span.index ? index - span.index : 0);
+    }
+    textIndex += span.text.length;
+  }
+  return textIndex;
+}
 
 final RegExp _notationsRegex = RegExp(
   r'z0|z|Z|(::|(?::|[,;][1-8]?|`)_?)|(?:[cfg]|cb|treble-?|xp-?)[1-5]|(?:\/+(?:0|(?:\[-?[0-9]+(?:\.?[0-9]*)\]))?)| |\!|-?@?[a-nA-N][oOwWvVrRsxyXY#~\+><_\.'
@@ -792,6 +909,20 @@ class Gabc {
     int? insertionIndex,
   ]) {
     final syllables = parseWord(source, sourceIndex);
+    var trailingAreas = _SyllableAreas();
+    if (syllables.isNotEmpty) {
+      final lastSyllable = syllables.last;
+      final trailingControls = _SyllableAreas();
+      if (lastSyllable.rawNotations.isEmpty &&
+          lastSyllable.rawLyrics.isNotEmpty &&
+          _readSyllableControls(
+            lastSyllable.rawLyrics,
+            trailingControls,
+          ).isEmpty) {
+        syllables.removeLast();
+        trailingAreas = trailingControls;
+      }
+    }
     final notations = <ChantNotationElement>[];
     var currSyllable = 0;
     var resetAccidentals = false;
@@ -806,10 +937,16 @@ class Gabc {
       var alText = <AboveLinesText>[];
       var translationText = <TranslationText>[];
       final notationData = syllable.rawNotations;
+      final areas = _SyllableAreas();
+      final printedText = _readSyllableControls(lyricText, areas);
+      final isControlOnlySyllable = lyricText.isNotEmpty && printedText.isEmpty;
+      if (printedText.isEmpty) lyricText = '';
+
+      if (notationData.isEmpty && isControlOnlySyllable) continue;
 
       // new words reset the accidentals, per the Solesmes style (see LU xviij)
       if (currSyllable == 0 &&
-          RegExp(r'[a-z]', caseSensitive: false).hasMatch(lyricText) &&
+          RegExp(r'[a-z]', caseSensitive: false).hasMatch(printedText) &&
           RegExp(r'[a-n]', caseSensitive: false).hasMatch(notationData)) {
         (ctxt.activeClef as Clef).resetAccidentals();
         resetAccidentals = true;
@@ -823,6 +960,7 @@ class Gabc {
       );
 
       if (items.isEmpty) continue;
+      _setAreaBoundaries(items, areas);
 
       if (resetAccidentals) {
         items[0].resetsAccidentalsBefore = true;
@@ -833,7 +971,7 @@ class Gabc {
         insertionIndex -= _elementCountForNotations(items);
       }
 
-      items[0].firstOfSyllable = lyricText.isNotEmpty;
+      items[0].firstOfSyllable = printedText.isNotEmpty;
       items[0].firstOfParentheses = true;
       for (final i in items) {
         i.syllable = syllable;
@@ -865,9 +1003,6 @@ class Gabc {
         segmentOffsets.add(segmentScan);
         segmentScan += segment.length + 1;
       }
-      // Length of markers leading each segment; the segment's lyric text
-      // starts after them in the source.
-      final leadingMarkers = List<int>.filled(rawSegments.length, 0);
       RegExpMatch? vMatch;
       while ((vMatch = _altTranslationRegex.firstMatch(lyricText)) != null) {
         final m = vMatch!;
@@ -876,18 +1011,6 @@ class Gabc {
             lyricText.substring(0, index) +
             lyricText.substring(index + m[0]!.length);
         final adjustedIndex = index + syllable.sourceIndex + indexOffset + 1;
-        // Track markers leading their segment so the segment's lyric index
-        // can skip past them.
-        final markerOffset = index + indexOffset;
-        for (var s = 0; s < rawSegments.length; s++) {
-          final segmentStart = segmentOffsets[s];
-          if (markerOffset >= segmentStart &&
-              markerOffset < segmentStart + rawSegments[s].length &&
-              markerOffset == segmentStart + leadingMarkers[s]) {
-            leadingMarkers[s] += m[0]!.length;
-            break;
-          }
-        }
         if (m[1] != null) {
           final elem = AboveLinesText(
             ctxt,
@@ -915,6 +1038,7 @@ class Gabc {
         }
         indexOffset += m[0]!.length;
       }
+      lyricText = lyricText.replaceAll(_lyricAreaTagRegex, '');
       if (lyricText.isEmpty && alText.isEmpty) continue;
 
       if (notationWithLyrics == null) break;
@@ -964,7 +1088,9 @@ class Gabc {
 
       final lyricSourceIndices = <int>[
         for (var s = 0; s < rawSegments.length; s++)
-          syllable.sourceIndex + segmentOffsets[s] + leadingMarkers[s],
+          syllable.sourceIndex +
+              segmentOffsets[s] +
+              _leadingLyricMarkupLength(rawSegments[s]),
       ];
 
       final lyrics = createSyllableLyrics(
@@ -981,6 +1107,7 @@ class Gabc {
       notationWithLyrics.lyrics = lyrics;
     }
 
+    _setAreaBoundaries(notations, trailingAreas);
     final word = Word(source, syllables, notations, sourceIndex);
     for (final n in notations) {
       n.word = word;
@@ -1010,6 +1137,38 @@ class Gabc {
     for (var i = 0; i < lyricTexts.length; i++) {
       var lyricText = lyricTexts[i];
       var lyricType = proposedLyricType;
+      var sourceIndex = sourceIndices.elementAtOrNull(i) ?? sourceIndices.last;
+      var controlsLength = 0;
+      var clear = false;
+      double? protrusionFactor;
+      int? protrusionTextIndex;
+      final sourceLyricText = lyricText;
+      final controlMatches = _lyricControlRegex.allMatches(sourceLyricText);
+      if (controlMatches.isNotEmpty) {
+        final buffer = StringBuffer();
+        var previousEnd = 0;
+        for (final match in controlMatches) {
+          buffer.write(sourceLyricText.substring(previousEnd, match.start));
+          if (_lyricClearRegex.hasMatch(match[0]!)) {
+            clear = true;
+          } else if (protrusionTextIndex == null) {
+            protrusionFactor = match[1] == null
+                ? null
+                : double.parse(match[1]!);
+            protrusionTextIndex = match.start - controlsLength;
+          }
+          controlsLength += match[0]!.length;
+          previousEnd = match.end;
+        }
+        buffer.write(sourceLyricText.substring(previousEnd));
+        lyricText = buffer.toString();
+        var leadingControlsLength = 0;
+        for (final match in controlMatches) {
+          if (match.start != leadingControlsLength) break;
+          leadingControlsLength = match.end;
+        }
+        sourceIndex += leadingControlsLength;
+      }
 
       if (i > 0) {
         if (RegExp(r'\s$').hasMatch(lyricText)) {
@@ -1064,6 +1223,12 @@ class Gabc {
               lyricText.substring(0, centerStartIndex) +
               lyricText.substring(centerStartIndex + 1, trueClosingBracket) +
               lyricText.substring(trueClosingBracket + 1);
+          if (protrusionTextIndex != null &&
+              protrusionTextIndex > centerStartIndex) {
+            protrusionTextIndex -= protrusionTextIndex > trueClosingBracket
+                ? 2
+                : 1;
+          }
         } else {
           centerStartIndex = -1;
         }
@@ -1075,7 +1240,7 @@ class Gabc {
         lyricType,
         notation,
         notations,
-        sourceIndices.elementAtOrNull(i) ?? sourceIndices.last,
+        sourceIndex,
       );
 
       if (centerStartIndex >= 0) {
@@ -1110,6 +1275,13 @@ class Gabc {
         lyric.centerLength = centerLength;
       }
 
+      lyric.clear = clear;
+      if (protrusionTextIndex != null) {
+        lyric.protrusion = LyricProtrusion(
+          factor: protrusionFactor,
+          textIndex: _lyricTextIndex(ctxt, lyric, protrusionTextIndex),
+        );
+      }
       lyrics.add(lyric);
     }
     notation.lyrics = lyrics;
@@ -2028,7 +2200,7 @@ class Gabc {
     // accept lyric text containing spaces so it scans any non-`)` characters
     // including spaces up to the next `(` or end. Also handle empty syllables.
     final wordDelimiter = RegExp(
-      r'(?<=\)(?:\s{1,8}))(?=(?:\()|(?:[^\)\s][^\)]*(?:\(|$)))',
+      r'(?<=\)(?:<\/(?:eu|nlba)>)*\s{1,8})(?=(?:\()|(?:[^\)\s][^\)]*(?:\(|$)))',
     );
     return gabcNotations.split(wordDelimiter);
   }
