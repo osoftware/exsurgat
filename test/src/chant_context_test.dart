@@ -143,6 +143,7 @@ class _ControlledTextMeasurer extends TextMeasurer {
     TextElement textElement,
     ChantContext ctxt, [
     int? length,
+    bool lastLineOnly = false,
   ]) {
     expect(textElement.text, '-');
     if (length == null) measuredWidths.add(width);

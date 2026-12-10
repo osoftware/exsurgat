@@ -74,6 +74,34 @@ void main() {
     },
   );
 
+  test('an over-wide line does not prevent later lines from filling', () {
+    final context = ChantContext()..textMeasurer = _FixedWidthTextMeasurer();
+    final title = Title(context, 'Supercalifragilistic<br>a b c d e f g h');
+
+    title.setMaxWidth(context, 60);
+
+    expect(_lines(title), ['Supercalifragilistic', 'a b c', 'd e f', 'g h']);
+  });
+
+  test('explicit breaks cap each line and remain stable across rewraps', () {
+    final context = ChantContext()..textMeasurer = _FixedWidthTextMeasurer();
+    const source = 'aa bb cc dd <br>ee ff gg hh';
+    final title = Title(context, source);
+
+    title.setMaxWidth(context, 110);
+    expect(_lines(title), ['aa bb cc dd ', 'ee ff gg hh']);
+    title.setMaxWidth(context, 1000);
+    expect(_lines(title), ['aa bb cc dd ', 'ee ff gg hh']);
+
+    final styled = Title(context, '<i>aa </i> bb cc');
+    styled.setMaxWidth(context, 30);
+    expect(_lines(styled), ['aa', 'bb', 'cc']);
+    styled.setMaxWidth(context, 1000);
+    expect(_lines(styled), ['aa  bb cc']);
+    styled.setMaxWidth(context, 30);
+    expect(_lines(styled), ['aa', 'bb', 'cc']);
+  });
+
   test('wrapping searches long lines without measuring every word', () {
     final measurer = _FixedWidthTextMeasurer();
     final context = ChantContext()..textMeasurer = measurer;
@@ -108,6 +136,7 @@ class _FixedWidthTextMeasurer extends TextMeasurer {
     TextElement textElement,
     ChantContext context, [
     int? length,
+    bool lastLineOnly = false,
   ]) {
     measurements++;
     var remaining = length ?? textElement.text.length;
@@ -115,7 +144,9 @@ class _FixedWidthTextMeasurer extends TextMeasurer {
     var maxLineWidth = 0;
     for (final span in textElement.spans) {
       if (span.newLine > 0) {
-        if (lineWidth > maxLineWidth) maxLineWidth = lineWidth;
+        if (!lastLineOnly && lineWidth > maxLineWidth) {
+          maxLineWidth = lineWidth;
+        }
         lineWidth = 0;
       }
       final taken = span.text.length < remaining ? span.text.length : remaining;
@@ -123,7 +154,11 @@ class _FixedWidthTextMeasurer extends TextMeasurer {
       remaining -= taken;
       if (remaining <= 0) break;
     }
-    if (lineWidth > maxLineWidth) maxLineWidth = lineWidth;
+    if (lastLineOnly) {
+      maxLineWidth = lineWidth;
+    } else if (lineWidth > maxLineWidth) {
+      maxLineWidth = lineWidth;
+    }
     return Rect.fromXYWH(0, 0, maxLineWidth * 10, 10);
   }
 }

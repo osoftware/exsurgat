@@ -55,6 +55,7 @@ Rect _cachedBounds(
   TextElement element,
   ChantContext ctxt,
   int? length,
+  bool lastLineOnly,
   TextMeasuringStrategy strategy,
   Rect Function() measure,
 ) {
@@ -69,6 +70,7 @@ Rect _cachedBounds(
   final values = <Object?>[
     strategy,
     length,
+    lastLineOnly,
     element.textAnchor,
     _parseCssLength(extra['textLength']),
     element.spans.length,
@@ -125,21 +127,27 @@ abstract class TextMeasurer {
   /// to top of the box (like in Flutter Canvas).
   TextBoundsAlign get align;
 
-  /// Retuns a width of [textElement] substring limited to [length].
+  /// Returns width of [textElement] substring limited to [length].
+  ///
+  /// If [lastLineOnly] is true, measures only substring's final visual line.
   double measureSubstring(
     TextElement textElement,
     ChantContext ctxt, [
     int? length,
+    bool lastLineOnly = false,
   ]) {
     if (length == 0) return 0;
-    return measureTextBounds(textElement, ctxt, length).width;
+    return measureTextBounds(textElement, ctxt, length, lastLineOnly).width;
   }
 
   /// Returns bounds of [textElement] substring limited to [length].
+  ///
+  /// If [lastLineOnly] is true, measures only substring's final visual line.
   Rect measureTextBounds(
     TextElement textElement,
     ChantContext ctxt, [
     int? length,
+    bool lastLineOnly = false,
   ]);
 
   /// Returns M-height of a given text element.
@@ -192,25 +200,32 @@ final class CanvasTextMeasurerStrategy extends TextMeasurer {
     TextElement textElement,
     ChantContext ctxt, [
     int? length,
-  ]) => _cachedBounds(textElement, ctxt, length, .canvas, () {
+    bool lastLineOnly = false,
+  ]) => _cachedBounds(textElement, ctxt, length, lastLineOnly, .canvas, () {
     if (length == 0) return Rect.fromXYWH(0, 0, 0, 0);
 
+    final firstSpan = lastLineOnly
+        ? _lastLineStartSpan(textElement, length)
+        : 0;
     int consumed = 0;
 
     final builder = ui.ParagraphBuilder(ui.ParagraphStyle());
 
     final style = ctxt.textStyles[textElement.cssClass]!;
-    for (final span in textElement.spans) {
+    for (var i = 0; i < textElement.spans.length; i++) {
+      final span = textElement.spans[i];
       final t = span.text.slice(0, length == null ? null : length - consumed);
-      final props = {
-        'base-font-family': style['font'],
-        'base-font-size': style['size'],
-        ...style,
-        ...textElement.getExtraStyleProperties(ctxt),
-        ...span.properties,
-      };
-      builder.addText('\n' * span.newLine);
-      builder.addTextSpan(ctxt, t, props, textElement.resize);
+      if (i >= firstSpan) {
+        final props = {
+          'base-font-family': style['font'],
+          'base-font-size': style['size'],
+          ...style,
+          ...textElement.getExtraStyleProperties(ctxt),
+          ...span.properties,
+        };
+        if (i > firstSpan) builder.addText('\n' * span.newLine);
+        builder.addTextSpan(ctxt, t, props, textElement.resize);
+      }
 
       consumed += t.length;
       if (consumed == length) break;
@@ -243,18 +258,28 @@ final class SvgTextMeasurerStrategy extends TextMeasurer {
     TextElement textElement,
     ChantContext ctxt, [
     int? length,
-  ]) => _cachedBounds(textElement, ctxt, length, .svg, () {
+    bool lastLineOnly = false,
+  ]) => _cachedBounds(textElement, ctxt, length, lastLineOnly, .svg, () {
     if (length == 0) return Rect.fromXYWH(0, 0, 0, 0);
 
+    final firstSpan = lastLineOnly
+        ? _lastLineStartSpan(textElement, length)
+        : 0;
     int consumed = 0;
     Rect? box;
     Rect cur = Rect.fromXYWH(0, 0, 0, 0);
     Rect prev;
 
     final style = ctxt.textStyles[textElement.cssClass]!;
-    for (final span in textElement.spans) {
+    for (var i = 0; i < textElement.spans.length; i++) {
+      final span = textElement.spans[i];
       prev = cur;
       final t = span.text.slice(0, length == null ? null : length - consumed);
+      consumed += t.length;
+      if (i < firstSpan) {
+        if (consumed == length) break;
+        continue;
+      }
       final measuredSpan = t == span.text
           ? span
           : TextSpan(t, span.propertyArray, span.activeTags);
@@ -293,21 +318,36 @@ final class SvgTextMeasurerStrategy extends TextMeasurer {
       }
 
       cur = span.newLine > 0
-          ? Rect.fromXYWH(0, prev.bottom, width, height)
+          ? Rect.fromXYWH(0, i == firstSpan ? 0 : prev.bottom, width, height)
           : Rect.fromXYWH(
               prev.right,
-              prev.y > 0 ? prev.y : -baseline,
+              i == firstSpan ? -baseline : (prev.y > 0 ? prev.y : -baseline),
               width,
               height,
             );
-      box = box != null ? box + cur : cur;
+      box = i == firstSpan ? cur : (box != null ? box + cur : cur);
 
-      consumed += t.length;
       if (consumed == length) break;
     }
 
     return box ?? cur;
   });
+}
+
+int _lastLineStartSpan(TextElement textElement, int? length) {
+  var consumed = 0;
+  var firstSpan = 0;
+  for (var i = 0; i < textElement.spans.length; i++) {
+    final span = textElement.spans[i];
+    final remaining = length == null ? null : length - consumed;
+    final taken = remaining == null || remaining >= span.text.length
+        ? span.text.length
+        : remaining;
+    if (taken > 0 && span.newLine > 0) firstSpan = i;
+    consumed += taken;
+    if (length != null && consumed >= length) break;
+  }
+  return firstSpan;
 }
 
 extension on ui.ParagraphBuilder {

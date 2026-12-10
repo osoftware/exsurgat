@@ -62,6 +62,19 @@ void main() {
         expect(current, isNot(same(old)));
       });
 
+      test('can measure only the final explicit line', () {
+        final title = Title(context, 'Supercalifragilistic<br>a b c d e f g h');
+        final fullWidth = context.textMeasurer.measureSubstring(title, context);
+        final finalLineWidth = context.textMeasurer.measureSubstring(
+          title,
+          context,
+          null,
+          true,
+        );
+
+        expect(finalLineWidth, lessThan(fullWidth));
+      });
+
       test('isolates contexts and invalidates on clear and scaling', () {
         final measurer = context.textMeasurer;
         final first = measurer.measureTextBounds(title, context);

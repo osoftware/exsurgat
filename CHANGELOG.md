@@ -1,5 +1,7 @@
 ## vNext
 
+* BUGFIX: Wrap each text line against its own width, stop at explicit `<br>`
+  breaks, and preserve whitespace when wrapping across styled spans.
 * BUGFIX: Allow line breaks after syllables ending in `/` or a space, while
   preserving their trailing spacing; give `!/` its unbreakable slash width.
 * BUGFIX: Align Spanish lyrics with the first vowel segment and skip silent
