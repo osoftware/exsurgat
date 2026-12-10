@@ -1140,6 +1140,7 @@ class Gabc {
     final notations = <ChantNotationElement>[];
     var notes = <Note>[];
     var trailingSpace = TrailingSpace.defaultTrailingSpace;
+    var endsWithSpace = false;
 
     void addToLastSourceGabc(String gabc) {
       if (notes.isNotEmpty) notes.last.sourceGabc += gabc;
@@ -1194,6 +1195,12 @@ class Gabc {
       var barWithCarryover = bar != null && bar.endsWith('_');
       if (barWithCarryover) {
         atom = atom.substring(0, atom.length - 1);
+      }
+
+      if (atom == ' ' || atom.startsWith('/')) {
+        endsWithSpace = endsWithSpace || notes.isNotEmpty;
+      } else {
+        endsWithSpace = false;
       }
 
       switch (atom) {
@@ -1341,6 +1348,15 @@ class Gabc {
             final multiplier = half
                 ? 0.5
                 : double.tryParse(factor ?? '') ?? cuts.toDouble();
+            final previousNotation = notations.lastOrNull;
+            if (notes.isEmpty &&
+                match.start > 0 &&
+                data[match.start - 1] == '!' &&
+                previousNotation is Neume) {
+              previousNotation.trailingSpace = TrailingSpace.multiple(
+                multiplier,
+              );
+            }
             trailingSpace = TrailingSpace.multiple(multiplier);
             addToLastSourceGabc(atom);
             addNotation(null, match);
@@ -1422,6 +1438,14 @@ class Gabc {
     }
 
     addNotation(null, null);
+
+    // Keep trailing slash or space width, but let the next syllable start a
+    // new line as usual rather than treating this as a fallback break.
+    if (endsWithSpace && notations.isNotEmpty) {
+      final lastNotation = notations.last;
+      lastNotation.keepWithNext = false;
+      lastNotation.allowLineBreakBeforeNext = false;
+    }
 
     return notations;
   }

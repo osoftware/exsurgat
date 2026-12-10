@@ -1,5 +1,7 @@
 ## vNext
 
+* BUGFIX: Allow line breaks after syllables ending in `/` or a space, while
+  preserving their trailing spacing; give `!/` its unbreakable slash width.
 * BUGFIX: Align Spanish lyrics with the first vowel segment and skip silent
   `u` before accented vowels.
 * BUGFIX: Make incremental GABC edits match fresh parses for accidentals,

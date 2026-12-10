@@ -427,6 +427,46 @@ Ex(aba)ur(dcd)gat(fg.) de(ab)us(fg.)
         false,
       ]);
     });
+
+    test(
+      'does not keep a syllable with the next when its notation ends in /',
+      () {
+        final neumes = Gabc.fromSource(
+          ChantContext(),
+          '%%\n(c4) A(f/)ve(g)',
+        ).expand((word) => word.notations).whereType<Neume>().toList();
+
+        expect(neumes, hasLength(2));
+        expect(neumes.first.trailingSpace(ChantContext()), greaterThan(0));
+        expect(neumes.first.keepWithNext, isFalse);
+        expect(neumes.first.allowLineBreakBeforeNext, isFalse);
+      },
+    );
+
+    test('does not keep a syllable with the next when its notation ends in a space', () {
+      final neumes = Gabc.fromSource(
+        ChantContext(),
+        '%%\n(c4) A(f )ve(g)',
+      ).expand((word) => word.notations).whereType<Neume>().toList();
+
+      expect(neumes, hasLength(2));
+      expect(neumes.first.trailingSpace(ChantContext()), greaterThan(0));
+      expect(neumes.first.keepWithNext, isFalse);
+      expect(neumes.first.allowLineBreakBeforeNext, isFalse);
+    });
+
+    test('gives the slash in !/ its spacing width', () {
+      final context = ChantContext();
+      final neumes = Gabc.fromSource(
+        context,
+        '%%\n(c4) a(f!/g)',
+      ).expand((word) => word.notations).whereType<Neume>().toList();
+
+      expect(neumes, hasLength(2));
+      expect(neumes.first.trailingSpace(context), greaterThan(0));
+      expect(neumes.first.keepWithNext, isTrue);
+      expect(neumes.first.allowLineBreakBeforeNext, isFalse);
+    });
   });
   group('Document', () {
     final gabcSource = '''
