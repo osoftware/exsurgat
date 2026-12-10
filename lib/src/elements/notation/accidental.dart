@@ -17,9 +17,15 @@ enum AccidentalType {
 class Accidental extends ChantNotationElement {
   int staffPosition;
   AccidentalType accidentalType;
+  final bool soft;
+  bool hidden = false;
   Pitch? pitch;
 
-  Accidental({required this.staffPosition, required this.accidentalType}) {
+  Accidental({
+    required this.staffPosition,
+    required this.accidentalType,
+    this.soft = false,
+  }) {
     keepWithNext = true;
   }
 
@@ -30,10 +36,13 @@ class Accidental extends ChantNotationElement {
     final heightLetter = String.fromCharCode(
       'c'.codeUnitAt(0) + staffPosition.clamp(-2, 10),
     );
-    return '$heightLetter${switch (accidentalType) {
-      AccidentalType.flat => 'x',
-      AccidentalType.sharp => '#',
-      AccidentalType.natural => 'y',
+    return '$heightLetter${switch ((soft, accidentalType)) {
+      (true, AccidentalType.flat) => 'X',
+      (true, AccidentalType.sharp) => '##',
+      (true, AccidentalType.natural) => 'Y',
+      (false, AccidentalType.flat) => 'x',
+      (false, AccidentalType.sharp) => '#',
+      (false, AccidentalType.natural) => 'y',
     }}';
   }
 
@@ -41,9 +50,25 @@ class Accidental extends ChantNotationElement {
   void performLayout(ChantContext ctxt) {
     super.performLayout(ctxt);
 
-    addVisualizer(createGlyphVisualizer(ctxt));
+    if (hidden) {
+      calculatedTrailingSpace = 0;
+      bounds = Rect.fromXYWH(
+        0,
+        ctxt.calculateHeightFromStaffPosition(staffPosition),
+        0,
+        0,
+      );
+    } else {
+      addVisualizer(createGlyphVisualizer(ctxt));
+    }
 
     finishLayout(ctxt);
+  }
+
+  void setHidden(ChantContext ctxt, bool value) {
+    if (hidden == value) return;
+    hidden = value;
+    performLayout(ctxt);
   }
 
   GlyphVisualizer createGlyphVisualizer(ChantContext ctxt) =>

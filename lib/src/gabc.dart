@@ -29,7 +29,7 @@ final RegExp _altTranslationRegex = RegExp(
 );
 
 final RegExp _notationsRegex = RegExp(
-  r'z0|z|Z|(::|(?::|[,;][1-8]?|`)_?)|(?:[cfg]|cb|treble-?|xp-?)[1-5]|(?:\/+(?:0|(?:\[-?[0-9]+(?:\.?[0-9]*)\]))?)| |\!|-?@?[a-nA-N][oOwWvVrRsxy#~\+><_\.'
+  r'z0|z|Z|(::|(?::|[,;][1-8]?|`)_?)|(?:[cfg]|cb|treble-?|xp-?)[1-5]|(?:\/+(?:0|(?:\[-?[0-9]+(?:\.?[0-9]*)\]))?)| |\!|-?@?[a-nA-N][oOwWvVrRsxyXY#~\+><_\.'
   r"'0123459|]*(?:\[[^\]]*\]?)*|\{([^}]+)\}?",
 );
 const int _notationsRegexGroupBar = 1;
@@ -1282,10 +1282,11 @@ class Gabc {
             final custos = Custos();
             setStaffPositionAndOffset(custos, atom);
             addNotation(custos, match);
-          } else if (atom.length > 1 && RegExp(r'[xy#]').hasMatch(atom[1])) {
+          } else if (atom.length > 1 && RegExp(r'[xXyY#]').hasMatch(atom[1])) {
             AccidentalType accidentalType;
             switch (atom[1]) {
               case 'y':
+              case 'Y':
                 accidentalType = AccidentalType.natural;
                 break;
               case '#':
@@ -1307,6 +1308,10 @@ class Gabc {
             final accidental = Accidental(
               staffPosition: noteArray[0].staffPosition,
               accidentalType: accidentalType,
+              soft:
+                  atom[1] == 'X' ||
+                  atom[1] == 'Y' ||
+                  (atom.length > 2 && atom[1] == '#' && atom[2] == '#'),
             );
             accidental.pitch = (ctxt.activeClef as Clef).staffPositionToPitch(
               noteArray[0].staffPosition,
@@ -1748,6 +1753,7 @@ class Gabc {
           break;
 
         case 'x':
+        case 'X':
           if (note.pitch!.step == Step.mi) {
             note.pitch = Pitch(Step.me.value, note.pitch!.octave);
           } else if (note.pitch!.step == Step.ti) {
@@ -1755,6 +1761,7 @@ class Gabc {
           }
           break;
         case 'y':
+        case 'Y':
           if (note.pitch!.step == Step.te) {
             note.pitch = Pitch(Step.ti.value, note.pitch!.octave);
           } else if (note.pitch!.step == Step.me) {
@@ -1792,7 +1799,7 @@ class Gabc {
     if (needToEndBrace != null &&
         note.braceStart == null &&
         note.braceEnd == null &&
-        !RegExp(r'[xy#]').hasMatch(data[data.length - 1])) {
+        !RegExp(r'[xXyY#]').hasMatch(data[data.length - 1])) {
       note.braceEnd = BracePoint(
         note,
         needToEndBrace!.isAbove,

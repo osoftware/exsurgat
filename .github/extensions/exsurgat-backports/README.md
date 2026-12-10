@@ -11,14 +11,13 @@ Use each card's column selector to move it. The agent actions are `get_board`,
 `refresh`, and `move_task` (full commit SHA, column, and optional note). Notes
 are shown on cards; omitting the note preserves it and an empty note clears it.
 The open board periodically reloads changes made by agent actions.
-Select the workspace agent **Exsurgat Backport Triage** and provide a commit
-SHA to evaluate a task. Bugfix triage can leave an intentionally failing
-regression test when it confirms an unfixed bug; feature and refactor decisions
-require your approval.
+Invoke the `exsurgat-backport-triage` skill and provide a commit SHA to evaluate
+a task. Bugfix triage can leave an intentionally failing regression test when it
+confirms an unfixed bug; feature and refactor decisions require your approval.
 
-Ask to implement a triaged task by commit SHA to delegate it to the **Exsurgat
-Backporter** agent. It moves the task to In progress before implementation and
-to Done after verification.
+Ask to implement a triaged task by commit SHA to invoke the
+`exsurgat-backporter` skill. It moves the task to In progress before
+implementation and to Done after verification.
 
 Moving a task into Triage using the board sends a request to the session that
 opened it to delegate that commit to the triage agent. The request is queued

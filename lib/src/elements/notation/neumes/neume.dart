@@ -23,6 +23,7 @@ class LedgerLine {
 class Neume extends ChantNotationElement {
   final List<Note> notes = [];
   List<LedgerLine> ledgerLines = [];
+  ({double unshifted, double shifted})? softAccidentalShift;
 
   Neume([List<Note> notes = const []]) {
     for (var note in notes) {

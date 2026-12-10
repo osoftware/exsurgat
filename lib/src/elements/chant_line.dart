@@ -43,6 +43,9 @@ extension CondensableSpaceListExtension on List<dynamic> {
   set sum(double value) => _condensableSpaceSums[this] = value;
 }
 
+bool _isHiddenAccidental(ChantNotationElement notation) =>
+    notation is Accidental && notation.hidden && !notation.hasLyrics;
+
 /// A single line in [ChantScore].
 class ChantLine extends ChantLayoutElement {
   final ChantScore score;
@@ -919,10 +922,17 @@ class ChantLine extends ChantLayoutElement {
     int? textOnlyStartIndex;
 
     for (i = newElementStart; i <= lastNotationIndex; i++) {
-      prev = curr;
-      if (curr is! TextOnly) prevNeume = curr;
+      if (!_isHiddenAccidental(curr)) {
+        prev = curr;
+        if (curr is! TextOnly) prevNeume = curr;
+      }
 
       curr = notations[i];
+      if (curr is Accidental && curr.soft) {
+        curr.setHidden(ctxt, !_isSoftAccidentalVisible(i));
+      } else if (curr is Neume) {
+        _spaceNeumeBeforeSoftAccidental(ctxt, i);
+      }
 
       double actualRightBoundary;
       if (i == lastNotationIndex ||
@@ -973,16 +983,24 @@ class ChantLine extends ChantLayoutElement {
         curr.lyrics[0].recalculateMetrics(ctxt);
       }
 
-      bool fitsOnLine =
-          !forceBreak &&
-          positionNotationElement(
-            ctxt,
-            lastLyrics,
-            prevNeume!,
-            curr,
-            actualRightBoundary,
-            condensableSpaces,
-          );
+      bool fitsOnLine;
+      if (_isHiddenAccidental(curr)) {
+        curr.bounds = curr.bounds.copyWith(
+          x: prevNeume!.bounds.right + prevNeume.calculatedTrailingSpace,
+        );
+        fitsOnLine = true;
+      } else {
+        fitsOnLine =
+            !forceBreak &&
+            positionNotationElement(
+              ctxt,
+              lastLyrics,
+              prevNeume!,
+              curr,
+              actualRightBoundary,
+              condensableSpaces,
+            );
+      }
       bool candidateForExtraTextOnlyLine =
           ctxt.useExtraTextOnly &&
           curr is TextOnly &&
@@ -1321,6 +1339,7 @@ class ChantLine extends ChantLayoutElement {
     }
 
     justifyElements(ctxt, justify, condensableSpaces);
+    _alignHiddenAccidentals();
     centerDividers();
 
     if (width > 0 && isLastLine && score.extendLastSystemStaffLines != true) {
@@ -1335,6 +1354,93 @@ class ChantLine extends ChantLayoutElement {
     }
 
     finishLayout(ctxt);
+  }
+
+  bool _isSoftAccidentalVisible(int index) {
+    final accidental = score.notations[index] as Accidental;
+    Clef clef = startingClef!;
+    AccidentalType? inEffect;
+
+    for (var i = index - 1; i >= notationsStartIndex; i--) {
+      final notation = score.notations[i];
+      if (notation is Accidental &&
+          notation.staffPosition == accidental.staffPosition) {
+        inEffect = notation.accidentalType;
+        break;
+      }
+      if (notation is Clef) {
+        clef = notation;
+        break;
+      }
+    }
+
+    final defaultAccidental = clef.defaultAccidental;
+    if (inEffect == null &&
+        defaultAccidental != null &&
+        defaultAccidental.staffPosition == accidental.staffPosition) {
+      inEffect = defaultAccidental.accidentalType;
+    }
+
+    if (accidental.accidentalType == AccidentalType.natural) {
+      return inEffect != null && inEffect != AccidentalType.natural;
+    }
+    return inEffect != accidental.accidentalType;
+  }
+
+  void _spaceNeumeBeforeSoftAccidental(ChantContext ctxt, int index) {
+    final neume = score.notations[index] as Neume;
+    final accidental = score.notations.elementAtOrNull(index + 1);
+    final next = score.notations.elementAtOrNull(index + 2);
+    if (accidental is! Accidental ||
+        !accidental.soft ||
+        accidental.firstOfParentheses == true ||
+        next is! Neume ||
+        next.firstOfParentheses == true ||
+        !neume.trailingSpace.isDefault) {
+      return;
+    }
+
+    accidental.setHidden(ctxt, !_isSoftAccidentalVisible(index + 1));
+
+    final previousShift = neume.softAccidentalShift;
+    if (previousShift != null &&
+        neume.calculatedTrailingSpace == previousShift.shifted) {
+      neume.calculatedTrailingSpace = previousShift.unshifted;
+    }
+    neume.softAccidentalShift = null;
+
+    neume.keepWithNext = accidental.hidden;
+    neume.allowLineBreakBeforeNext = false;
+    if (accidental.hidden) {
+      var splitSpace = 0.0;
+      if (next.notes[0].shape != NoteShape.quilisma) {
+        splitSpace = ctxt.intraNeumeSpacing;
+        neume.allowLineBreakBeforeNext = true;
+      }
+      final unshifted = neume.calculatedTrailingSpace;
+      neume.calculatedTrailingSpace += splitSpace - neume.trailingSpace(ctxt);
+      neume.softAccidentalShift = (
+        unshifted: unshifted,
+        shifted: neume.calculatedTrailingSpace,
+      );
+    }
+  }
+
+  void _alignHiddenAccidentals() {
+    final notations = score.notations;
+    ChantNotationElement? next;
+    for (
+      var i = notationsStartIndex + numNotationsOnLine - 1;
+      i >= notationsStartIndex;
+      i--
+    ) {
+      final notation = notations[i];
+      if (!_isHiddenAccidental(notation)) {
+        next = notation;
+      } else if (next != null) {
+        notation.bounds = notation.bounds.copyWith(x: next.bounds.x);
+      }
+    }
   }
 
   void centerDividers() {
@@ -2165,7 +2271,7 @@ class ChantLine extends ChantLayoutElement {
             rightNotationBoundary + spaces.sum + space.condensable &&
         LyricArray.getRight(curr.lyrics, true) <=
             staffRight + spaces.sum + space.condensable) {
-      if (prev is Accidental) {
+      if (prev is Accidental && !prev.hidden) {
         final shift =
             curr.bounds.x -
             prev.bounds.width -
