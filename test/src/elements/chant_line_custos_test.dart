@@ -2,7 +2,9 @@ import 'dart:ui' as ui;
 
 import 'package:exsurgat/exsurgat.dart';
 import 'package:exsurgat/src/elements/chant_layout_element.dart';
+import 'package:exsurgat/src/elements/notation/clefs/clef.dart';
 import 'package:exsurgat/src/elements/notation/custos.dart';
+import 'package:exsurgat/src/elements/notation/neumes/neume.dart';
 import 'package:exsurgat/src/quick_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xml/xml.dart';
@@ -34,6 +36,53 @@ class _CountingCustos extends Custos {
 
 void main() {
   group('ChantLine ending custos rendering', () {
+    for (final clef in ['c4', 'xp4']) {
+      test('automatic custos uses next note pitch under $clef', () {
+        final document = ChantDocument.fromSource(
+          '($clef) a(f)b(g)c(h)d(g)e(f)f(e)g(f)h(g9)i(g0)j(g9)k(g0)l(g9)m(g0) (::)',
+        );
+        final ctxt = document.ctxt;
+        final score = document.score;
+
+        try {
+          score
+            ..performLayout(ctxt)
+            ..layoutChantLines(ctxt, 200);
+
+          expect(score.lines.length, greaterThan(1));
+          for (var i = 0; i < score.lines.length - 1; i++) {
+            final custos = score.lines[i].custos!;
+            final nextLineStart = score.notations
+                .skip(score.lines[i + 1].notationsStartIndex)
+                .whereType<Neume>()
+                .first
+                .notes
+                .first;
+            expect(
+              custos.staffPosition,
+              (ctxt.activeClef as Clef).pitchToStaffPosition(
+                nextLineStart.pitch!,
+              ),
+            );
+            expect(
+              custos.staffPosition -
+                  (custos.staffPositionOffset?.round() ?? 0) +
+                  (custos.staffPositionOffset ?? 0),
+              closeTo(
+                nextLineStart.staffPosition -
+                    nextLineStart.staffPositionOffset.round() +
+                    nextLineStart.staffPositionOffset,
+                1e-9,
+              ),
+            );
+          }
+        } finally {
+          score.disposePictureCaches();
+          document.dispose();
+        }
+      });
+    }
+
     test('ends an open brace at a custos that ends the score', () {
       final document = ChantDocument.fromSource('(c4) a(g[ob:1{]h+)');
       final score = document.score;

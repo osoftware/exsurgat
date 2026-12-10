@@ -1,5 +1,8 @@
 ## vNext
 
+* FEATURE: Apply GABC `0`/`9` pitch nudges only under Chi-Rho clefs and map
+  Chi-Rho staff positions chromatically; recalculate retained notes and
+  automatic custodes when clef context changes.
 * BUGFIX: Use the correct XMLNS namespace URI.
 * BUGFIX: Close open braces at an explicit custos ending the score without
   indexing past the final notation.

@@ -95,6 +95,9 @@ class Note extends ChantLayoutElement with BraceEnd {
 
   Note({this.pitch});
 
+  double get _visualStaffPosition =>
+      staffPosition - staffPositionOffset.round() + staffPositionOffset;
+
   @override
   Rect get boundsForHitTest => bounds;
 
@@ -105,7 +108,7 @@ class Note extends ChantLayoutElement with BraceEnd {
       glyphVisualizer = GlyphVisualizer(ctxt, glyphCode, this);
     }
 
-    glyphVisualizer!.setStaffPosition(ctxt, staffPosition);
+    glyphVisualizer!.setStaffPosition(ctxt, _visualStaffPosition);
 
     // assign glyphvisualizer metrics to this note
     bounds = glyphVisualizer!.bounds.clone();

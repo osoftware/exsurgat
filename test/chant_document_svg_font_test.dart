@@ -75,6 +75,43 @@ void main() {
   });
 
   group('SVG lyric positioning', () {
+    test('SVG measurements honor each text element style', () {
+      final theme = ChantTheme(
+        baseTextStyle: const BaseTextStyle(font: 'serif', size: Scalar(20)),
+        lyric: const TextStyleDefinition(size: RelativeFontSize(2)),
+        title: const TextStyleDefinition(size: RelativeFontSize(0.5)),
+      );
+      final canvas = ChantContext(theme: theme);
+      final svg = ChantContext(theme: theme, textMeasuringStrategy: .svg);
+      const text = 'Kyrie';
+      final canvasLyric = Lyric(canvas, text, LyricType.singleSyllable);
+      final svgLyric = Lyric(svg, text, LyricType.singleSyllable);
+      final canvasTitle = Title(canvas, text);
+      final svgTitle = Title(svg, text);
+
+      final canvasLyricWidth = canvas.textMeasurer.measureSubstring(
+        canvasLyric,
+        canvas,
+      );
+      final svgLyricWidth = svg.textMeasurer.measureSubstring(svgLyric, svg);
+      final canvasTitleWidth = canvas.textMeasurer.measureSubstring(
+        canvasTitle,
+        canvas,
+      );
+      final svgTitleWidth = svg.textMeasurer.measureSubstring(svgTitle, svg);
+
+      expect(svgLyricWidth, closeTo(canvasLyricWidth, 0.01));
+      expect(svgTitleWidth, closeTo(canvasTitleWidth, 0.01));
+      expect(svgLyricWidth, closeTo(svgTitleWidth * 4, 0.01));
+
+      final canvasWrappedTitle = Title(canvas, 'Kyrie eleison gloria');
+      final svgWrappedTitle = Title(svg, 'Kyrie eleison gloria');
+      canvasWrappedTitle.setMaxWidth(canvas, 60);
+      svgWrappedTitle.setMaxWidth(svg, 60);
+      expect(canvasWrappedTitle.numLines, greaterThan(1));
+      expect(svgWrappedTitle.numLines, canvasWrappedTitle.numLines);
+    });
+
     test('substring measurements match canvas across styled spans', () {
       final canvas = ChantContext();
       final svg = ChantContext(textMeasuringStrategy: .svg);

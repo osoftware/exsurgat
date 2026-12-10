@@ -2,8 +2,10 @@ import 'dart:math';
 
 import 'package:exsurgat/src/ast.dart';
 import 'package:exsurgat/src/chant_context.dart';
+import 'package:exsurgat/src/core.dart';
 import 'package:exsurgat/src/elements/notation/accidental.dart';
 import 'package:exsurgat/src/elements/notation/neumes/neume.dart';
+import 'package:exsurgat/src/elements/notation/neumes/note.dart';
 import 'package:exsurgat/src/gabc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -94,6 +96,168 @@ void main() {
       final after = Gabc.splitWords(updated);
 
       _expectValidDiff(before, after);
+    });
+
+    test('0 and 9 note offsets retain the pitch of their line or space', () {
+      const clefs = ['c1', 'c2', 'c4', 'f2', 'f3'];
+      const letters = 'abcdefghijklm';
+
+      for (final clef in clefs) {
+        final source =
+            '($clef) ${letters.split('').map((letter) {
+              return 'a($letter) b(${letter}0) c(${letter}9)';
+            }).join(' ')}';
+        final words = Gabc.fromSource(ChantContext(), source);
+        final notes = words
+            .expand((word) => word.notations)
+            .whereType<Neume>()
+            .expand((neume) => neume.notes)
+            .toList();
+
+        expect(notes, hasLength(letters.length * 3), reason: clef);
+        for (var i = 0; i < notes.length; i += 3) {
+          final pitch = notes[i].pitch!;
+          for (final nudgedNote in notes.skip(i + 1).take(2)) {
+            expect(
+              nudgedNote.pitch,
+              isNotNull,
+              reason: '$clef ${nudgedNote.sourceGabc}',
+            );
+            expect(nudgedNote.staffPositionOffset, 0, reason: clef);
+            expect(
+              [nudgedNote.pitch!.step, nudgedNote.pitch!.octave],
+              [pitch.step, pitch.octave],
+              reason: '$clef ${nudgedNote.sourceGabc}',
+            );
+          }
+        }
+      }
+    });
+
+    test('Chi-Rho clef maps staff positions to chromatic pitches', () {
+      const expected = <(String, int)>[
+        ('b', -9),
+        ('d', -6),
+        ('f', -3),
+        ('f9', -2),
+        ('g0', -2),
+        ('g', -1),
+        ('g9', -1),
+        ('h0', -1),
+        ('h', 0),
+        ('h9', 1),
+        ('i0', 1),
+        ('i', 2),
+        ('i9', 2),
+        ('j0', 2),
+        ('j', 3),
+        ('j9', 4),
+        ('k0', 4),
+        ('k9', 5),
+        ('l0', 5),
+        ('l', 6),
+        ('m0', 7),
+        ('m', 8),
+        ('m9', 8),
+      ];
+
+      List<Note> parseNotes(String source) =>
+          Gabc.fromSource(ChantContext(), source)
+              .expand((word) => word.notations)
+              .whereType<Neume>()
+              .expand((neume) => neume.notes)
+              .toList();
+
+      final notes = parseNotes(
+        '(xp3) ${expected.map((entry) => '(${entry.$1})').join(' ')}',
+      );
+      final halfStepsFromDo = [
+        for (final note in notes)
+          note.pitch!.toInt() - Pitch(Step.ut.value, 2).toInt(),
+      ];
+      expect(halfStepsFromDo, [for (final entry in expected) entry.$2]);
+      expect(
+        notes[expected.indexWhere((entry) => entry.$1 == 'i0')].pitch,
+        Pitch(Step.du.value, 2),
+      );
+      expect(
+        notes[expected.indexWhere((entry) => entry.$1 == 'g0')].pitch,
+        Pitch(Step.te.value, 1),
+      );
+
+      for (final clef in ['xp1', 'xp2', 'xp3', 'xp4', 'xp-2']) {
+        final lineNotes = parseNotes('($clef) (d) (f) (h) (j) (l)');
+        final clefLine = int.parse(clef.substring(clef.length - 1)) - 1;
+        for (var i = 0; i < lineNotes.length; i++) {
+          expect(
+            lineNotes[i].pitch!.toInt() - Pitch(Step.ut.value, 2).toInt(),
+            (i - clefLine) * 3,
+            reason: '$clef ${lineNotes[i].sourceGabc}',
+          );
+        }
+      }
+    });
+
+    test('reparses retained notes when clef kind changes', () {
+      final ctxt = ChantContext();
+      final mappings = Gabc.fromSource(ctxt, '(xp3) a(k0) b(f)');
+      final initialNote = mappings
+          .expand((word) => word.notations)
+          .whereType<Neume>()
+          .expand((neume) => neume.notes)
+          .first;
+      expect(initialNote.pitch, Pitch(Step.mi.value, 2));
+
+      Gabc.updateAstFromSource(ctxt, mappings, '(c4) a(k0) b(f)');
+      final underDoClef = mappings
+          .expand((word) => word.notations)
+          .whereType<Neume>()
+          .expand((neume) => neume.notes)
+          .first;
+      expect(underDoClef, isNot(same(initialNote)));
+      expect(underDoClef.pitch, Pitch(Step.re.value, 2));
+      expect(underDoClef.staffPositionOffset, 0);
+
+      Gabc.updateAstFromSource(ctxt, mappings, '(xp3) a(k0) b(f)');
+      final underChiRho = mappings
+          .expand((word) => word.notations)
+          .whereType<Neume>()
+          .expand((neume) => neume.notes)
+          .first;
+      expect(underChiRho.pitch, Pitch(Step.mi.value, 2));
+      expect(underChiRho.staffPositionOffset, closeTo(-1 / 3, 1e-9));
+    });
+
+    test('a kept g9 note is recalculated after a clef change', () {
+      const beforeSource = '(c3) a(g9) b(f)';
+      const updatedSource = '(c4) a(g9) b(f)';
+      final ctxt = ChantContext();
+      final mappings = Gabc.fromSource(ctxt, beforeSource);
+      final note = mappings
+          .expand((word) => word.notations)
+          .whereType<Neume>()
+          .expand((neume) => neume.notes)
+          .firstWhere((note) => note.sourceGabc == 'g9');
+
+      Gabc.updateAstFromSource(ctxt, mappings, updatedSource);
+
+      final fresh = Gabc.fromSource(ChantContext(), updatedSource)
+          .expand((word) => word.notations)
+          .whereType<Neume>()
+          .expand((neume) => neume.notes)
+          .firstWhere((note) => note.sourceGabc == 'g9');
+      expect(
+        mappings
+            .expand((word) => word.notations)
+            .whereType<Neume>()
+            .expand((neume) => neume.notes)
+            .firstWhere((candidate) => candidate.sourceGabc == 'g9'),
+        same(note),
+      );
+      expect(
+        [note.pitch!.step, note.pitch!.octave],
+        [fresh.pitch!.step, fresh.pitch!.octave],
+      );
     });
 
     test('recomputes a kept accidental pitch after a clef change', () {

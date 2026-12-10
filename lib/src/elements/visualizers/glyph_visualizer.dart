@@ -105,7 +105,7 @@ class GlyphVisualizer extends ChantLayoutElement {
     };
   }
 
-  void setStaffPosition(ChantContext ctxt, int staffPosition) {
+  void setStaffPosition(ChantContext ctxt, num staffPosition) {
     bounds = core.Rect.fromXYWH(
       bounds.x,
       ctxt.calculateHeightFromStaffPosition(staffPosition) - origin.y,

@@ -18,10 +18,13 @@ class ChiRhoClef extends Clef {
 
   @override
   int pitchToStaffPosition(Pitch pitch) {
-    return (pitch.octave - octave) * 7 +
-        staffPosition +
-        Pitch.stepToStaffOffset(pitch.step) -
-        Pitch.stepToStaffOffset(Step.ut);
+    return (staffPositionForPitch(pitch) + 0.5).floor();
+  }
+
+  /// Returns exact fractional staff position for a chromatic pitch.
+  double staffPositionForPitch(Pitch pitch) {
+    final halfSteps = pitch.toInt() - Pitch(Step.ut.value, octave).toInt();
+    return staffPosition + halfSteps * 2 / 3;
   }
 
   @override
@@ -29,10 +32,16 @@ class ChiRhoClef extends Clef {
 
   @override
   Pitch staffPositionToPitch(int staffPosition) {
-    var offset = staffPosition - this.staffPosition;
-    var octaveOffset = (offset / 7).floor();
+    return pitchAtStaffPosition(staffPosition.toDouble());
+  }
 
-    var step = Pitch.staffOffsetToStep(offset).value;
+  /// Converts a possibly nudged staff position to its nearest chromatic pitch.
+  Pitch pitchAtStaffPosition(double staffPosition) {
+    // Midpoints round toward the higher pitch, including below the clef line.
+    final halfSteps = ((staffPosition - this.staffPosition) * 3 / 2 + 0.5)
+        .floor();
+    final octaveOffset = halfSteps ~/ 12;
+    var step = halfSteps - octaveOffset * 12;
 
     if (activeAccidental?.staffPosition == staffPosition) {
       step += activeAccidental!.accidentalType.value;

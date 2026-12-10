@@ -505,6 +505,18 @@ class Gabc {
       mappings.removeLast();
     }
 
+    // A note's 0/9 modifier only affects it under a Chi-Rho clef. Remember
+    // the clef kind each retained word was parsed under so changed context
+    // can trigger a fresh parse.
+    final parsedUnderChiRho = Map<Word, bool>.identity();
+    var underChiRho = false;
+    for (final oldMapping in mappings) {
+      parsedUnderChiRho[oldMapping] = underChiRho;
+      for (final notation in oldMapping.notations) {
+        if (notation is Clef) underChiRho = notation is ChiRhoClef;
+      }
+    }
+
     final insIdx = insertionIndex ?? -1;
     final oldInsIdx = oldInsertionIndex ?? -1;
 
@@ -558,6 +570,17 @@ class Gabc {
               continue;
             }
             elementIndex += elementCount;
+          }
+          if (parsedUnderChiRho[mapping] != (ctxt.activeClef is ChiRhoClef)) {
+            final si = mapping.sourceIndex + sourceIndexDiff;
+            mapping = createWordFromSource(
+              ctxt,
+              resultValues[j] as String,
+              si,
+              lastTranslationNeumes,
+            );
+            mappings[index] = mapping;
+            continue;
           }
           mapping.sourceIndex += sourceIndexDiff;
           for (final syllable in mapping.syllables) {
@@ -615,9 +638,7 @@ class Gabc {
                     }
                   }
                 }
-                note.pitch = ctxt.activeClef!.staffPositionToPitch(
-                  (note.staffPosition - note.staffPositionOffset).round(),
-                );
+                note.pitch = _pitchForNote(ctxt.activeClef!, note);
                 if (note.braceEnd != null &&
                     (note.braceEnd as BracePoint).automatic) {
                   note.braceEnd = null;
@@ -1362,7 +1383,7 @@ class Gabc {
             addNotation(null, match);
           } else if (atom.length > 1 && atom.endsWith('+')) {
             final custos = Custos();
-            setStaffPositionAndOffset(custos, atom);
+            setStaffPositionAndOffset(custos, atom, ctxt.activeClef!);
             addNotation(custos, match);
           } else if (atom.length > 1 && RegExp(r'[xXyY#]').hasMatch(atom[1])) {
             AccidentalType accidentalType;
@@ -1572,10 +1593,8 @@ class Gabc {
       note.shape = NoteShape.inclinatum;
     }
 
-    setStaffPositionAndOffset(note, data);
-    note.pitch = clef.staffPositionToPitch(
-      (note.staffPosition - note.staffPositionOffset).round(),
-    );
+    setStaffPositionAndOffset(note, data, clef);
+    note.pitch = _pitchForNote(clef, note);
 
     var episemaNoteIndex = notes.length;
     Note episemaNote = note;
@@ -2037,17 +2056,36 @@ class Gabc {
 
   /// Sets the staffPosition and staffPositionOffset on [note] from the gabc
   /// atom [gabcAtom].
-  static void setStaffPositionAndOffset(dynamic note, String gabcAtom) {
-    final staffPosition = gabcHeightToExsurgeHeight(gabcAtom[0]);
-    final offset = getStaffPositionOffset(
-      staffPosition,
-      gabcAtom.length > 1 ? gabcAtom[1] : null,
+  static Pitch _pitchForNote(Clef clef, Note note) {
+    if (clef case ChiRhoClef chiRho) {
+      final basePosition =
+          note.staffPosition - note.staffPositionOffset.round();
+      return chiRho.pitchAtStaffPosition(
+        basePosition + note.staffPositionOffset,
+      );
+    }
+    return clef.staffPositionToPitch(
+      (note.staffPosition - note.staffPositionOffset).round(),
     );
+  }
+
+  static void setStaffPositionAndOffset(
+    dynamic note,
+    String gabcAtom,
+    Clef clef,
+  ) {
+    final staffPosition = gabcHeightToExsurgeHeight(gabcAtom[0]);
+    final offset = clef is ChiRhoClef
+        ? getStaffPositionOffset(
+            staffPosition,
+            gabcAtom.length > 1 ? gabcAtom[1] : null,
+          )
+        : 0.0;
     if (note is Note) {
       note.staffPositionOffset = offset;
       note.staffPosition = staffPosition + offset.round();
     } else if (note is Custos) {
-      note.staffPositionOffset = offset.round();
+      note.staffPositionOffset = offset;
       note.staffPosition = staffPosition + offset.round();
     }
   }

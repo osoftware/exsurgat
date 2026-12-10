@@ -1,5 +1,6 @@
 import '../../chant_context.dart';
 import '../../glyphs.dart';
+import 'clefs/chi_rho_clef.dart';
 import '../visualizers/glyph_visualizer.dart';
 import 'brace_end.dart';
 import 'chant_notation_element.dart';
@@ -7,7 +8,7 @@ import 'chant_notation_element.dart';
 class Custos extends ChantNotationElement with BraceEnd {
   bool auto;
   int staffPosition = 2;
-  int? staffPositionOffset;
+  double? staffPositionOffset;
 
   Custos({this.auto = false});
 
@@ -20,10 +21,12 @@ class Custos extends ChantNotationElement with BraceEnd {
 
       if (neume != null) {
         final note = neume.notes[0];
-        staffPosition =
-            ctxt.activeClef!.pitchToStaffPosition(note.pitch!) +
-            note.staffPositionOffset.toInt();
-        staffPositionOffset = note.staffPositionOffset.toInt();
+        final clef = ctxt.activeClef!;
+        final position = clef is ChiRhoClef
+            ? clef.staffPositionForPitch(note.pitch!)
+            : clef.pitchToStaffPosition(note.pitch!).toDouble();
+        staffPosition = position.round();
+        staffPositionOffset = position - staffPosition;
       }
 
       // in case there was a weird fa/do clef change, let's sanitize the staffPosition by making sure it is
@@ -42,7 +45,12 @@ class Custos extends ChantNotationElement with BraceEnd {
         ctxt,
         getGlyphCode(staffPosition, ctxt.staffLineCount),
         this,
-      )..setStaffPosition(ctxt, staffPosition),
+      )..setStaffPosition(
+        ctxt,
+        staffPosition -
+            (staffPositionOffset?.round() ?? 0) +
+            (staffPositionOffset ?? 0),
+      ),
     );
 
     finishLayout(ctxt);
