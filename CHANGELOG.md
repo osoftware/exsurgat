@@ -6,6 +6,8 @@
   and the `negative-fill-color` GABC header.
 * FEATURE: Support `language` header.
 * FEATURE: Decouple staff height from glyph size.
+* BUGFIX: Draw pes quassus lines once and calculate neume bounds from
+  positioned connecting lines and inclinata stems.
 * BUGFIX: Refresh staff-dependent text sizes whenever staff scaling changes.
 * BUGFIX: Preserve other GABC header array entries when editing one entry.
 * BUGFIX: Suppress syllable connectors after en or em dashes.

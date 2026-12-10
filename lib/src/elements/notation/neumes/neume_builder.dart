@@ -52,10 +52,10 @@ class NeumeBuilder {
 
     if (needsLine) {
       final line = NeumeLineVisualizer(ctxt, lastNote!, note, lineIsHanging);
-      neume.addVisualizer(line);
       line.bounds = line.bounds.copyWith(
         x: (minX > x - line.bounds.width) ? minX : x - line.bounds.width,
       );
+      neume.addVisualizer(line);
 
       if (!noteAlignsRight) x = line.bounds.x;
     }
@@ -112,7 +112,6 @@ class NeumeBuilder {
     if (lastNote == null) return;
 
     final line = NeumeLineVisualizer(ctxt, lastNote!, note, true);
-    neume.addVisualizer(line);
     x -= line.bounds.width;
     line.bounds = line.bounds.copyWith(x: x);
 
@@ -279,10 +278,10 @@ class NeumeBuilder {
           getStaffPositionForX(note.bounds.x),
           false,
         );
-        neume.addVisualizer(stem);
         stem.bounds = stem.bounds.copyWith(
           x: note.bounds.x + (note.bounds.width / 2) - (stem.bounds.width / 2),
         );
+        neume.addVisualizer(stem);
       }
 
       int currentBeamCount = beamCount ?? 0;
