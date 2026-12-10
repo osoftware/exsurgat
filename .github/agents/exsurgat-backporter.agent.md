@@ -11,10 +11,13 @@ time. If the task is missing or ambiguous, ask the user to identify it.
 
 ## Board workflow
 
-- Use canvas `exsurgat-backport-board` with this workspace's absolute path as
-  `workspacePath`. Use `get_board` to resolve the full commit SHA and inspect
-  the task's column and note. Use `move_task` for updates; never edit private
-  board storage directly.
+- Open or focus canvas `exsurgat-backport-board` with the shared `instanceId`
+  `backports-kanban` and this workspace's absolute path as
+  `workspacePath`. Always reuse that instance ID, including across tasks and
+  agents; do not generate a new one. Invoke `get_board` and `move_task` on
+  that same instance. Use `get_board` to resolve the full commit SHA and
+  inspect the task's column and note. Use `move_task` for updates; never edit
+  private board storage directly.
 - A task in `To Do` is approved for implementation. A task in `Triage` may
   proceed only if the user explicitly chose to implement it. Ask before
   implementing tasks in any other column.

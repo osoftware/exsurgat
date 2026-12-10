@@ -10,10 +10,13 @@ board. Do not implement the upstream change.
 
 - Accept a commit SHA or an unambiguous board task from the user. If none is
   specified, ask which task to triage; do not pick one autonomously.
-- Use canvas `exsurgat-backport-board`, opening it with the absolute path of
-  this workspace as `workspacePath` if necessary. Use `get_board` to resolve
-  the task to its full SHA and inspect its current status. Use `move_task` for
-  all board updates; do not edit the private board file directly.
+- Open or focus canvas `exsurgat-backport-board` with the shared `instanceId`
+  `backports-kanban` and this workspace's absolute path as
+  `workspacePath`. Always reuse that instance ID, including across tasks and
+  agents; do not generate a new one. Invoke `get_board` and `move_task` on
+  that same instance. Use `get_board` to resolve the task to its full SHA and
+  inspect its current status. Use `move_task` for all board updates; do not edit
+  the private board file directly.
 - Move the selected task to `Triage` before evaluation. If it is already in
   `To Do`, `In progress`, `Done`, or `Not Applicable`, ask before reopening
   it. If the board or task is unavailable, explain the blocker and do not claim

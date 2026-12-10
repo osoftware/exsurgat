@@ -1,7 +1,9 @@
 # Exsurgat backport board
 
-Open `exsurgat-backport-board` with an absolute `workspacePath`. On first open,
-the board imports every commit reachable from `bbloomf/exsurge`'s `master`
+Open `exsurgat-backport-board` with an absolute `workspacePath` and the shared
+`instanceId` `backports-kanban` to reuse the same panel as the triage
+and backport agents. On first open, the board imports every commit reachable
+from `bbloomf/exsurge`'s `master`
 after `v1.24.2`. Refresh adds new commits to Backlog without changing existing
 columns or removing previously imported commits. The upstream comparison uses
 the public GitHub API and may fail if the network is unavailable or its
