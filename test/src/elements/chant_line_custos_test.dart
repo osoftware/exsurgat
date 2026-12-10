@@ -34,6 +34,29 @@ class _CountingCustos extends Custos {
 
 void main() {
   group('ChantLine ending custos rendering', () {
+    test('ends an open brace at a custos that ends the score', () {
+      final document = ChantDocument.fromSource('(c4) a(g[ob:1{]h+)');
+      final score = document.score;
+      final ctxt = document.ctxt;
+
+      try {
+        score
+          ..performLayout(ctxt)
+          ..layoutChantLines(ctxt, 400);
+
+        expect(score.lines, hasLength(1));
+        final line = score.lines.single;
+        final custos = line.custos!;
+        expect(custos, isA<Custos>());
+        expect(score.notations.last, same(custos));
+        expect(line.braces, hasLength(1));
+        expect(line.braces.single.bounds.right, custos.bounds.right);
+      } finally {
+        score.disposePictureCaches();
+        document.dispose();
+      }
+    });
+
     for (final explicitEnding in [true, false]) {
       test('renders the ${explicitEnding ? 'explicit' : 'separate automatic'} '
           'ending custos once in canvas and SVG output', () {

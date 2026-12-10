@@ -1997,7 +1997,10 @@ class ChantLine extends ChantLayoutElement {
 
     if (startBrace != null) {
       if (custos != null) {
-        final nextNotation = notations[lastIndex];
+        // An explicit custos can be the final notation of the score.
+        final nextNotation = lastIndex < notations.length
+            ? notations[lastIndex]
+            : null;
         final nextNote = (nextNotation is Neume) ? nextNotation.notes[0] : null;
         final nextNotationButOne = (lastIndex + 1 < notations.length)
             ? notations[lastIndex + 1]

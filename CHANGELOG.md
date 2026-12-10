@@ -1,5 +1,7 @@
 ## vNext
 
+* BUGFIX: Close open braces at an explicit custos ending the score without
+  indexing past the final notation.
 * TEST: Add canvas and SVG rendering goldens adapted from upstream, including
   scaled canvas output for the tree zoom case.
 * BUGFIX: Prevent a crash when rendering an accented curly brace.
