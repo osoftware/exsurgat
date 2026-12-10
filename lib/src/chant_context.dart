@@ -69,7 +69,6 @@ class ChantContext {
   ChantTheme get theme => _theme;
   set theme(ChantTheme value) {
     _theme = value;
-    _setStyles(_theme);
     _setRubricColor(_theme.rubricColor);
     setGlyphScaling(_theme.glyphSize, _theme.glyphMultiplier);
   }
@@ -276,6 +275,7 @@ class ChantContext {
     episemaLineWeight = neumeLineWeight * 1.25;
     intraNeumeSpacing = staffInterval / 2.0;
 
+    _setStyles(theme);
     _rebuildGlyphDefinitions();
   }
 

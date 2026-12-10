@@ -4,6 +4,35 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xml/xml.dart';
 
 void main() {
+  test('choral sign CSS uses the staff-resolved font size', () {
+    final context = ChantContext();
+    final css = context.createStyleCss();
+    final expectedSize = context.theme.choralSign.size!.resolve(
+      context.theme.baseTextStyle.size.deviceIndependent,
+      context,
+    );
+    final choralSignRule = css
+        .split('\n')
+        .singleWhere((rule) => rule.startsWith('.choralSign'));
+
+    expect(choralSignRule, contains('font-size:${expectedSize}px;'));
+    expect(choralSignRule, isNot(contains('NaN')));
+  });
+
+  test('choral sign size tracks staff scaling', () {
+    final context = ChantContext();
+    final initialSize = context.textStyles['choralSign']!['size'];
+
+    context.setStaffHeight(200);
+
+    final expectedSize = context.theme.choralSign.size!.resolve(
+      context.theme.baseTextStyle.size.deviceIndependent,
+      context,
+    );
+    expect(context.textStyles['choralSign']!['size'], expectedSize);
+    expect(context.textStyles['choralSign']!['size'], isNot(initialSize));
+  });
+
   group('ChantDocument SVG font export', () {
     test('dropCap font from GABC header loads correctly', () {
       final gabc = '''text-style.dropCap.font: SolesmesCaps;
