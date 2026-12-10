@@ -34,7 +34,7 @@ enum StylingMode {
 /// Collection of helper methods for building Svg trees.
 class QuickSvg {
   static const String ns = 'http://www.w3.org/2000/svg';
-  static const String xmlns = 'https://www.w3.org/2000/xmlns/';
+  static const String xmlns = 'http://www.w3.org/2000/xmlns/';
   static const String xlink = 'http://www.w3.org/1999/xlink';
 
   static XmlElement svg(String width, String height) {
@@ -96,7 +96,13 @@ class QuickSvg {
 
     for (final entry in attributes.entries) {
       if (entry.value == null) continue;
-      node.setAttribute(entry.key, entry.value.toString());
+      final isNamespaceDeclaration =
+          entry.key == 'xmlns' || entry.key.startsWith('xmlns:');
+      node.setAttribute(
+        entry.key,
+        entry.value.toString(),
+        namespaceUri: isNamespaceDeclaration ? xmlns : null,
+      );
     }
 
     switch (children) {

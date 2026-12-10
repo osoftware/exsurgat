@@ -1,5 +1,6 @@
 ## vNext
 
+* BUGFIX: Use the correct XMLNS namespace URI.
 * BUGFIX: Close open braces at an explicit custos ending the score without
   indexing past the final notation.
 * TEST: Add canvas and SVG rendering goldens adapted from upstream, including
