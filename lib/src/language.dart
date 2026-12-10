@@ -858,34 +858,34 @@ class ChurchSlavonic extends Language {
   }
 }
 
-String makeLigature(String vowels) =>
-    {
-      'AE': "Æ",
-      'Ae': "Æ",
-      'ae': "æ",
-      'OE': "Œ",
-      'Oe': "Œ",
-      'oe': "œ",
-    }[vowels] ??
-    vowels;
+const _ligatures = {
+  'AE': 'Æ',
+  'Ae': 'Æ',
+  'ae': 'æ',
+  'OE': 'Œ',
+  'Oe': 'Œ',
+  'oe': 'œ',
+};
 
-String addAccent(String vowel) =>
-    ({
-      "Æ": "Ǽ",
-      "Œ": "Œ́",
-      "A": "Á",
-      "E": "É",
-      "I": "Í",
-      "O": "Ó",
-      "U": "Ú",
-      "Y": "Ý",
-      "æ": "ǽ",
-      "œ": "œ́",
-      "a": "á",
-      "e": "é",
-      "i": "í",
-      "o": "ó",
-      "u": "ú",
-      "y": "ý",
-    }[vowel] ??
-    vowel);
+const _accentedVowels = {
+  'Æ': 'Ǽ',
+  'Œ': 'Œ́',
+  'A': 'Á',
+  'E': 'É',
+  'I': 'Í',
+  'O': 'Ó',
+  'U': 'Ú',
+  'Y': 'Ý',
+  'æ': 'ǽ',
+  'œ': 'œ́',
+  'a': 'á',
+  'e': 'é',
+  'i': 'í',
+  'o': 'ó',
+  'u': 'ú',
+  'y': 'ý',
+};
+
+String makeLigature(String vowels) => _ligatures[vowels] ?? vowels;
+
+String addAccent(String vowel) => _accentedVowels[vowel] ?? vowel;

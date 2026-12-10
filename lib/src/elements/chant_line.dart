@@ -1033,11 +1033,13 @@ class ChantLine extends ChantLayoutElement {
           if (textOnlyStartIndex == notationsStartIndex ||
               !ctxt.startExtraTextOnlyFromFirst) {
             textOnlyStartIndex = i;
-            var lastNotationWithLyrics = notations
-                .sublist(notationsStartIndex, i)
-                .reversed
-                .where((notation) => notation.hasLyrics)
-                .firstOrNull;
+            ChantNotationElement? lastNotationWithLyrics;
+            for (var k = i - 1; k >= notationsStartIndex; k--) {
+              if (notations[k].hasLyrics) {
+                lastNotationWithLyrics = notations[k];
+                break;
+              }
+            }
             lastLyricsBeforeTextOnly =
                 lastNotationWithLyrics?.lyrics.toList() ?? [];
           }
@@ -1074,13 +1076,11 @@ class ChantLine extends ChantLayoutElement {
         bool isTextOnlyBeforeDivider(int idx) {
           final currNotation = notations[idx];
           if (currNotation is! TextOnly) return false;
-          final firstDivider = notations
-              .sublist(idx + 1)
-              .indexWhere((notation) => notation is Divider);
-          if (firstDivider < 0) return false;
-          return notations
-              .sublist(idx + 1, idx + 1 + firstDivider)
-              .every((notation) => notation is TextOnly);
+          for (var k = idx + 1; k < notations.length; k++) {
+            if (notations[k] is Divider) return true;
+            if (notations[k] is! TextOnly) return false;
+          }
+          return false;
         }
 
         while (numNotationsOnLine > 1 &&
@@ -1097,24 +1097,32 @@ class ChantLine extends ChantLayoutElement {
           // TODO: need to go back to before the last translation text start
         }
 
-        final notationsAfterBreak = notations.sublist(i + 1);
         int countSyllables = 0;
         int countNotes = 0;
         if (ctxt.minSyllablesLastLine > 0 && ctxt.minNotesLastLine > 0) {
-          countSyllables = notationsAfterBreak
-              .where((notation) => notation.hasLyrics)
-              .length;
-          countNotes = notationsAfterBreak
-              .whereType<Neume>()
-              .expand((notation) => notation.notes)
-              .length;
+          for (
+            var k = i + 1;
+            k < notations.length &&
+                countSyllables < ctxt.minSyllablesLastLine &&
+                countNotes < ctxt.minNotesLastLine;
+            k++
+          ) {
+            final notation = notations[k];
+            if (notation.hasLyrics) countSyllables++;
+            if (notation case Neume(:final notes)) {
+              countNotes += notes.length;
+            }
+          }
         }
 
         for (j = i - 1; j > notationsStartIndex; j--) {
           final cne = notations[j];
           curr = notations[j + 1];
 
-          if (ctxt.minSyllablesLastLine > 0 && ctxt.minNotesLastLine > 0) {
+          if (ctxt.minSyllablesLastLine > 0 &&
+              ctxt.minNotesLastLine > 0 &&
+              countSyllables < ctxt.minSyllablesLastLine &&
+              countNotes < ctxt.minNotesLastLine) {
             countSyllables += curr.hasLyrics ? 1 : 0;
             countNotes += switch (curr) {
               Neume(:final notes) => notes.length,
@@ -2296,17 +2304,15 @@ class ChantLine extends ChantLayoutElement {
 
   ChantNotationElement bisectNotationAtX(double x, {bool useMidpoint = true}) {
     int minIndex = -1;
-    int maxIndex = (numNotationsOnLine < double.infinity)
-        ? numNotationsOnLine
-        : 0;
+    final startIndex = notationsStartIndex;
+    final length = (score.notations.length - startIndex)
+        .clamp(0, numNotationsOnLine)
+        .toInt();
+    int maxIndex = length;
     int curIndex = minIndex + ((maxIndex - minIndex) >> 1);
-    final notations = score.notations.sublist(
-      notationsStartIndex,
-      notationsStartIndex + numNotationsOnLine,
-    );
 
     while (minIndex < curIndex) {
-      final notation = notations[curIndex];
+      final notation = score.notations[startIndex + curIndex];
       final notationX = notation.bounds.x;
       if (notationX > x) {
         maxIndex = curIndex;
@@ -2315,18 +2321,16 @@ class ChantLine extends ChantLayoutElement {
       }
       curIndex = minIndex + ((maxIndex - minIndex) >> 1);
     }
-    final notation = notations[curIndex];
-    if (useMidpoint &&
-        notation.bounds.width == 0 &&
-        curIndex + 1 < notations.length) {
-      final nextNotation = notations[curIndex + 1];
+    final notation = score.notations[startIndex + curIndex];
+    if (useMidpoint && notation.bounds.width == 0 && curIndex + 1 < length) {
+      final nextNotation = score.notations[startIndex + curIndex + 1];
       final closenessToLeft = x - notation.bounds.x;
       final closenessToRight = nextNotation.bounds.x - x;
       if (closenessToRight < closenessToLeft) {
         curIndex++;
       }
     }
-    return notation;
+    return score.notations[startIndex + curIndex];
   }
 }
 

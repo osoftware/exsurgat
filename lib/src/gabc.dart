@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'ast.dart';
@@ -318,11 +319,6 @@ class Diff {
   Diff(this.code, this.values);
 }
 
-extension<T> on List<T> {
-  T at(int index, {required T or}) =>
-      (index >= 0 && index < length) ? this[index] : or;
-}
-
 /// The main gabc parser. Takes gabc source code and produces [Word]s
 /// describing the chant.
 class Gabc {
@@ -364,28 +360,74 @@ class Gabc {
     List<Word> before,
     List<String> after,
   ) {
+    var prefixLength = 0;
+    var suffixLength = 0;
+    while (prefixLength < before.length &&
+        prefixLength < after.length &&
+        before[prefixLength].source == after[prefixLength]) {
+      prefixLength++;
+    }
+    while (suffixLength < before.length - prefixLength &&
+        suffixLength < after.length - prefixLength &&
+        before[before.length - 1 - suffixLength].source ==
+            after[after.length - 1 - suffixLength]) {
+      suffixLength++;
+    }
+
+    final result = <Diff>[];
+    if (prefixLength > 0) {
+      result.add(Diff(.equal, after.sublist(0, prefixLength)));
+    }
+    result.addAll(
+      _diffByLongestCommonSubstring(
+        before.sublist(prefixLength, before.length - suffixLength),
+        after.sublist(prefixLength, after.length - suffixLength),
+      ),
+    );
+    if (suffixLength > 0) {
+      result.add(Diff(.equal, after.sublist(after.length - suffixLength)));
+    }
+    return result;
+  }
+
+  /// Diffs middle sections after [diffDescriptorsAndNewWords] strips common
+  /// prefixes and suffixes.
+  static List<Diff> _diffByLongestCommonSubstring(
+    List<Word> before,
+    List<String> after,
+  ) {
     final oldIndexMap = <String, List<int>>{};
     for (var i = 0; i < before.length; i++) {
       oldIndexMap.putIfAbsent(before[i].source, () => []);
       oldIndexMap[before[i].source]!.add(i);
     }
 
-    var overlap = <int>[];
+    var overlap = Int32List(before.length);
+    var nextOverlap = Int32List(before.length);
+    List<int>? overlapIndices;
     var startOld = 0, startNew = 0, subLength = 0;
 
     for (var inew = 0; inew < after.length; inew++) {
-      final overlap2 = <int>[];
-      oldIndexMap.putIfAbsent(after[inew], () => []);
-      for (var i = 0; i < oldIndexMap[after[inew]]!.length; i++) {
-        final iold = oldIndexMap[after[inew]]![i];
-        overlap2.add(((iold > 0 ? overlap.at(iold - 1, or: 0) : 0)) + 1);
-        if (overlap2.length > iold && (overlap2[iold]) > subLength) {
-          subLength = overlap2[iold];
-          startOld = iold - subLength + 1;
-          startNew = inew - subLength + 1;
+      final indices = oldIndexMap[after[inew]];
+      if (indices != null) {
+        for (final iold in indices) {
+          nextOverlap[iold] = (iold > 0 ? overlap[iold - 1] : 0) + 1;
+          if (nextOverlap[iold] > subLength) {
+            subLength = nextOverlap[iold];
+            startOld = iold - subLength + 1;
+            startNew = inew - subLength + 1;
+          }
         }
       }
-      overlap = overlap2;
+      if (overlapIndices != null) {
+        for (final iold in overlapIndices) {
+          overlap[iold] = 0;
+        }
+      }
+      final previousOverlap = overlap;
+      overlap = nextOverlap;
+      nextOverlap = previousOverlap;
+      overlapIndices = indices;
     }
 
     if (subLength == 0) {
@@ -396,12 +438,12 @@ class Gabc {
     }
 
     return [
-      ...diffDescriptorsAndNewWords(
+      ..._diffByLongestCommonSubstring(
         before.sublist(0, startOld),
         after.sublist(0, startNew),
       ),
       Diff(.equal, after.sublist(startNew, startNew + subLength)),
-      ...diffDescriptorsAndNewWords(
+      ..._diffByLongestCommonSubstring(
         before.sublist(startOld + subLength),
         after.sublist(startNew + subLength),
       ),
@@ -547,7 +589,11 @@ class Gabc {
                     choralSign.sourceIndex += sourceIndexDiff;
                   }
                   if (note.alText case final alText?) {
-                    alText.sourceIndex += sourceIndexDiff;
+                    // Note-attached text is also present in the notation's
+                    // alText list, which is shifted below.
+                    if (!curNotation.alText.contains(alText)) {
+                      alText.sourceIndex += sourceIndexDiff;
+                    }
                   }
                   for (final mora in note.morae) {
                     if (mora.sourceIndex case final moraIndex?) {

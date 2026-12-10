@@ -1,5 +1,10 @@
 ## vNext
 
+* PERFORMANCE: Skip unchanged GABC prefixes and suffixes during incremental
+  diffing, reuse overlap buffers, avoid temporary line-break lists, and reuse
+  mora indices and vowel lookup tables.
+* BUGFIX: Keep source indices correct for note-attached above-line text after
+  incremental GABC edits.
 * PERFORMANCE: Cache text measurements.
 * FEATURE: Support Gregorio soft accidentals (`X`, `Y`, and `##`) with
   line-aware visibility.

@@ -48,11 +48,17 @@ class Mora extends GlyphVisualizer {
         // this note is the last in its neume:
         if (note.neume!.trailingSpace == TrailingSpace.zero) {
           // if this was the last note in its neume, we only care about the next note if there is no trailing space at the end of this neume.
-          var notationIndex = note.neume!.score.notations.indexOf(note.neume!);
+          final notations = note.neume!.score.notations;
+          final notationIndex =
+              ctxt.currNotationIndex >= 0 &&
+                  ctxt.currNotationIndex < notations.length &&
+                  identical(notations[ctxt.currNotationIndex], note.neume)
+              ? ctxt.currNotationIndex
+              : notations.indexOf(note.neume!);
           if (notationIndex >= 0) {
-            var nextNotation = note.neume!.score.notations.elementAtOrNull(
-              notationIndex + 1,
-            );
+            final nextNotation = notationIndex + 1 < notations.length
+                ? notations[notationIndex + 1]
+                : null;
             if (nextNotation is Neume) {
               nextNote = nextNotation.notes.first;
             }
