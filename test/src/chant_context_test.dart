@@ -1,8 +1,51 @@
 import 'package:exsurgat/src/chant_context.dart';
 import 'package:exsurgat/src/chant_theme.dart';
+import 'package:exsurgat/src/core.dart' show Rect;
+import 'package:exsurgat/src/elements/text/text_element.dart';
+import 'package:exsurgat/src/text_measurer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('ChantContext lyric word spacing', () {
+    test('preserves the spacing ratio across zero-width measurements', () {
+      final measurer = _ControlledTextMeasurer(5);
+      final context = ChantContext()..textMeasurer = measurer;
+      context.updateHyphenWidth();
+      expect(context.hyphenWidth, 5);
+      context.minLyricWordSpacing = 2 * context.hyphenWidth;
+
+      measurer.width = 0;
+      context.updateHyphenWidth();
+      context.updateHyphenWidth();
+      expect(measurer.measuredWidths, [5, 0, 0]);
+
+      measurer.width = 5;
+      context.updateHyphenWidth();
+      expect(measurer.measuredWidths, [5, 0, 0, 5]);
+      expect(context.hyphenWidth, 5);
+      expect(context.minLyricWordSpacing, 10);
+    });
+
+    test('preserves zero spacing when a measured hyphen loses its width', () {
+      final measurer = _ControlledTextMeasurer(5);
+      final context = ChantContext()..textMeasurer = measurer;
+      context.updateHyphenWidth();
+      context.minLyricWordSpacing = 0;
+      context.updateHyphenWidth();
+      expect(context.minLyricWordSpacing, 0);
+
+      measurer.width = 0;
+      context.updateHyphenWidth();
+      context.updateHyphenWidth();
+      measurer.width = 5;
+      context.updateHyphenWidth();
+
+      expect(measurer.measuredWidths, [5, 5, 0, 0, 5]);
+      expect(context.hyphenWidth, 5);
+      expect(context.minLyricWordSpacing, 0);
+    });
+  });
+
   group('ChantContext glyph scaling', () {
     test('uses the default theme glyph size and multiplier', () {
       final context = ChantContext();
@@ -84,4 +127,25 @@ void main() {
       expect(context.glyphMultiplier, 2.0);
     });
   });
+}
+
+class _ControlledTextMeasurer extends TextMeasurer {
+  _ControlledTextMeasurer(this.width);
+
+  double width;
+  final measuredWidths = <double>[];
+
+  @override
+  TextBoundsAlign get align => TextBoundsAlign.top;
+
+  @override
+  Rect measureTextBounds(
+    TextElement textElement,
+    ChantContext ctxt, [
+    int? length,
+  ]) {
+    expect(textElement.text, '-');
+    if (length == null) measuredWidths.add(width);
+    return Rect.fromXYWH(0, 0, width, 10);
+  }
 }
