@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="ChantScore" width="600.0" height="93.431875" viewBox="-0.0 -0.0 600.0 93.431875">
+  <defs>
+    <g id="PunctumQuadratum" class="glyph" transform="scale(0.0625)">
+      <path d="M0-60.906c33.333 0 50 9.635 50 28.906v94.53C39.062 51.595 22.396 46.126 0 46.126s-39.063 5.47-50 16.406V-32c0-19.27 16.667-28.906 50-28.906z"/>
+    </g>
+    <g id="DoClef" class="glyph" transform="scale(0.0625)">
+      <path d="M0 98.406V-97.688C0-118 5.99-134.275 17.97-146.516c11.978-12.24 27.603-18.36 46.874-18.36 10.937 0 19.53 3.126 25.78 9.376s9.376 14.583 9.376 25v107.813l-6.25-5.47c-4.167-3.645-10.287-7.42-18.36-11.327-8.072-3.907-16.796-5.86-26.17-5.86-11.46 0-21.486 4.427-30.08 13.282-8.593 8.854-12.89 19.53-12.89 32.03s4.297 23.308 12.89 32.423c8.594 9.115 18.62 13.672 30.08 13.672 9.374 0 18.098-1.822 26.17-5.468 8.073-3.646 14.193-7.292 18.36-10.938l6.25-6.25V132c0 9.896-3.125 18.1-9.375 24.61-6.25 6.51-14.844 9.765-25.78 9.765-19.272 0-34.897-6.25-46.876-18.75C5.99 135.125 0 118.72 0 98.405z"/>
+    </g>
+    <g id="FaClef" class="glyph" transform="scale(0.0625)">
+      <path d="M85.156-32v193.75c0 9.375-1.562 14.323-4.687 14.844-1.564 0-2.605-.52-3.126-1.563-.52-1.04-.782-2.603-.78-4.686V56.28c-8.335-8.332-19.793-12.5-34.376-12.5-17.71 0-31.77 3.907-42.188 11.72V-32c0-18.23 14.193-27.344 42.578-27.344 28.385 0 42.578 9.115 42.578 27.344zM98.438 93V-92.156c0-19.27 5.73-34.896 17.187-46.875 11.458-11.98 26.562-17.97 45.313-17.97 10.937 0 19.14 2.865 24.61 8.594 5.467 5.73 8.202 13.542 8.202 23.437v103.126l-5.47-4.687c-3.645-3.647-9.374-7.293-17.186-10.94-7.813-3.645-15.886-5.467-24.22-5.468-11.978 0-22.004 4.167-30.077 12.5-8.073 8.334-12.11 18.36-12.11 30.08 0 11.717 4.037 22.004 12.11 30.858s18.1 13.28 30.078 13.28c8.333 0 16.406-1.822 24.22-5.468 7.81-3.645 13.54-7.03 17.186-10.156l5.47-5.468V125.81c0 9.896-2.865 17.84-8.594 23.83-5.73 5.988-13.802 8.983-24.22 8.983-18.75 0-33.853-6.12-45.31-18.36-11.46-12.24-17.19-27.994-17.19-47.265z"/>
+    </g>
+    <g id="Flat" class="glyph" transform="scale(0.0625)">
+      <path d="M7.813-204.406c4.166 0 6.25 5.208 6.25 15.625L12.5-10.657C33.854 13.302 54.167 25.28 73.438 25.28c9.374 0 14.062-4.686 14.062-14.06 0-6.25-1.042-11.72-3.125-16.407-2.083-4.688-7.03-9.766-14.844-15.235-7.81-5.47-13.02-8.984-15.624-10.547L27.344-45.81V-80.97c17.187 0 33.073 4.82 47.656 14.454C89.583-56.88 96.875-47.376 96.875-38c0 67.708-.26 101.562-.78 101.563-38.543 0-69.532-12.24-92.97-36.72C0-52.322-1.042-123.936 0-188c0-10.937 2.604-16.406 7.813-16.406z"/>
+    </g>
+    <style>.supertitle { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:18.666666666666668px; font-kerning:normal; } .title { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:24.0px; font-kerning:normal; } .subtitle { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:16.0px; font-kerning:normal; } .leftRight { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:14.4px; font-kerning:normal; } .annotation { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:10.666666666666666px; font-kerning:normal; } .dropCap { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:64.0px; font-kerning:normal; } .al { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:16.0px; font-kerning:normal; } .choralSign { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:9.375px; font-kerning:normal; } .lyric { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:14.4px; font-kerning:normal; } .translation { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:12.0px; font-kerning:normal; } .note, .clef { fill: #000000ff }</style>
+  </defs>
+  <g class="Titles"/>
+  <g class="chantLine" transform="translate(0.0,66.55475)" data-element-index="0">
+    <g class="staffLines">
+      <line key="-7" x1="0.0" y1="-43.75" x2="600.0" y2="-43.75" stroke="#dd0000ff" stroke-width="0.8" class="staffLine"/>
+      <line key="-5" x1="0.0" y1="-31.25" x2="600.0" y2="-31.25" stroke="#dd0000ff" stroke-width="0.8" class="staffLine"/>
+      <line key="-3" x1="0.0" y1="-18.75" x2="600.0" y2="-18.75" stroke="#dd0000ff" stroke-width="0.8" class="staffLine"/>
+      <line key="-1" x1="0.0" y1="-6.25" x2="600.0" y2="-6.25" stroke="#dd0000ff" stroke-width="0.8" class="staffLine"/>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(0.0,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="24" data-element-index="-1" x="0.0" y="-6.249999999999998"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(14.0625,0)">
+      <text data-source-index="28" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">a</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-0" x="3.125" y="0.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(28.125,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="34" data-element-index="1" x="0.0" y="-18.75"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(45.3125,0)">
+      <text data-source-index="38" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">b</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-1" x="3.125" y="-12.5"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(59.375,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="44" data-element-index="3" x="0.0" y="-31.25"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(76.5625,0)">
+      <text data-source-index="48" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">c</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-2" x="3.125" y="-25.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(90.625,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="54" data-element-index="5" x="0.0" y="-43.75"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(107.8125,0)">
+      <text data-source-index="58" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">d</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-3" x="3.125" y="-37.5"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(121.875,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="64" data-element-index="7" x="0.0" y="-56.25"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(139.0625,0)">
+      <text data-source-index="68" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">e</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-4" x="3.125" y="-50.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement FaClef" transform="translate(153.125,0)">
+      <g class="Notation">
+        <use xlink:href="#FaClef" class=" clef" data-source-index="74" data-element-index="9" x="0.0000625" y="-6.249999999999998"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(176.172,0)">
+      <text data-source-index="78" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">f</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-5" x="3.125" y="0.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement FaClef" transform="translate(190.2345,0)">
+      <g class="Notation">
+        <use xlink:href="#FaClef" class=" clef" data-source-index="84" data-element-index="11" x="0.0000625" y="-18.75"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(213.2815,0)">
+      <text data-source-index="88" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">g</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-6" x="3.125" y="-12.5"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement FaClef" transform="translate(227.344,0)">
+      <g class="Notation">
+        <use xlink:href="#FaClef" class=" clef" data-source-index="94" data-element-index="13" x="0.0000625" y="-31.25"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(250.391,0)">
+      <text data-source-index="98" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">h</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-7" x="3.125" y="-25.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement FaClef" transform="translate(264.45349999999996,0)">
+      <g class="Notation">
+        <use xlink:href="#FaClef" class=" clef" data-source-index="104" data-element-index="15" x="0.0000625" y="-43.75"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(287.5005,0)">
+      <text data-source-index="108" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">i</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-8" x="3.125" y="-37.5"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement FaClef" transform="translate(301.563,0)">
+      <g class="Notation">
+        <use xlink:href="#FaClef" class=" clef" data-source-index="114" data-element-index="17" x="0.0000625" y="-56.25"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(324.61,0)">
+      <text data-source-index="118" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">j</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-9" x="3.125" y="-50.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(338.6725,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="124" data-element-index="19" x="0.0" y="-6.249999999999998"/>
+        <use xlink:href="#Flat" class=" clef" data-source-index="124" data-element-index="19" x="9.440125" y="0.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(365.10481250000004,0)">
+      <text data-source-index="129" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">k</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-10" x="3.125" y="0.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(379.16731250000004,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="135" data-element-index="21" x="0.0" y="-18.75"/>
+        <use xlink:href="#Flat" class=" clef" data-source-index="135" data-element-index="21" x="9.440125" y="-12.5"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(405.59962500000006,0)">
+      <text data-source-index="140" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">l</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-11" x="3.125" y="-12.5"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(419.66212500000006,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="146" data-element-index="23" x="0.0" y="-31.25"/>
+        <use xlink:href="#Flat" class=" clef" data-source-index="146" data-element-index="23" x="9.440125" y="-24.999999999999996"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(446.0944375000001,0)">
+      <text data-source-index="151" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">m</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-12" x="3.125" y="-25.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(460.1569375000001,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="157" data-element-index="25" x="0.0" y="-43.75"/>
+        <use xlink:href="#Flat" class=" clef" data-source-index="157" data-element-index="25" x="9.440125" y="-37.5"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(486.5892500000001,0)">
+      <text data-source-index="162" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">n</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-13" x="3.125" y="-37.5"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoClef" transform="translate(500.6517500000001,0)">
+      <g class="Notation">
+        <use xlink:href="#DoClef" class=" clef" data-source-index="168" data-element-index="27" x="0.0" y="-56.25"/>
+        <use xlink:href="#Flat" class=" clef" data-source-index="168" data-element-index="27" x="9.440125" y="-50.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement Punctum" transform="translate(527.0840625000001,0)">
+      <text data-source-index="173" x="-4.0749969482421875" y="21.435562500000003" class="lyric" text-anchor="start" style="">
+        <tspan data-source-index="0" style="">o</tspan>
+      </text>
+      <g class="Notation">
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-14" x="3.125" y="-50.0"/>
+      </g>
+    </g>
+    <g class="ChantNotationElement DoubleBar" transform="translate(541.1465625000001,0)">
+      <g class="Notation">
+        <rect x="0.0" y="-43.75" width="0.8" height="37.5" fill="#000000ff" class="dividerLine" data-source-index="179" data-element-index="29"/>
+        <rect x="5.45" y="-43.75" width="0.8" height="37.5" fill="#000000ff" class="dividerLine" data-source-index="179" data-element-index="29"/>
+      </g>
+    </g>
+  </g>
+</svg>

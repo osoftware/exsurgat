@@ -82,7 +82,10 @@ class LyricArray {
     }
   }
 
-  static void setNotation(List<dynamic> lyricArray, dynamic notation) {
+  static void setNotation(
+    List<Lyric> lyricArray,
+    ChantNotationElement notation,
+  ) {
     notation.lyrics = lyricArray;
     for (var i = 0; i < lyricArray.length; ++i) {
       lyricArray[i].notation = notation;
@@ -123,7 +126,7 @@ class Lyric extends TextElement {
     }
   }
 
-  final ChantNotationElement? notation;
+  ChantNotationElement? notation;
   final List<ChantNotationElement>? notations;
   late LyricType lyricType;
   late String originalText;

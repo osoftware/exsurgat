@@ -1,0 +1,3 @@
+initial-lines: 0;
+%%
+(c4) a(f[ob:1{]g h[ob:0}]) b(f[ub:1{]gh[ub:0}]) c(f[ocb:1{]gh[ocb:0}]) d(f[ocba:1{]gh[ocba:0}]) e(f[ob:0{]gh[ob:1}]) f(f[ob:1;6mm]g) g(h[ocb:1;3mm]g) h(k[ub:1{]m[ub:0}]) (::)

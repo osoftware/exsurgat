@@ -33,13 +33,12 @@ class CurlyBraceVisualizer extends ChantLayoutElement {
     bounds = rect;
     origin = const core.Point(0, 0);
     if (addAcuteAccent && isAbove) {
-      accent = GlyphVisualizer(ctxt, GlyphCode.acuteAccent, this)
-        ..bounds = core.Rect.fromXYWH(
-          rect.x + (x2 - x1) / 2,
-          rect.y - ctxt.staffInterval / 4,
-          accent!.bounds.width,
-          accent!.bounds.height,
-        );
+      final visualizer = GlyphVisualizer(ctxt, GlyphCode.acuteAccent, this);
+      visualizer.bounds = visualizer.bounds.copyWith(
+        x: visualizer.bounds.x + rect.x + (x2 - x1) / 2,
+        y: visualizer.bounds.y + rect.y - ctxt.staffInterval / 4,
+      );
+      accent = visualizer;
     }
   }
 

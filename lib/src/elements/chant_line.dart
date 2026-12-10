@@ -808,7 +808,7 @@ class ChantLine extends ChantLayoutElement {
     int lineIndex = 0,
   ]) {
     final notations = score.notations;
-    List<dynamic> beginningLyrics = [];
+    List<Lyric> beginningLyrics = [];
     ChantNotationElement? prev;
     ChantNotationElement? prevNeume;
     List<Lyric> prevLyrics = [];
@@ -871,18 +871,18 @@ class ChantLine extends ChantLayoutElement {
             lyric.sourceIndex,
           );
           newLyric.elidesToNext = lyric.elidesToNext;
-          // Hide the original lyric by setting its bounds.y to an extremely high number.
-          // If the chant is re-laid out, this value will be recalculated so that it won't stay hidden.
+          // Keep the hidden original finite so it remains valid in SVG.
+          // A later layout recalculates its position.
           lyric.bounds = lyric.bounds.copyWith(
-            y: double.infinity,
-          ); // Number.MAX_SAFE_INTEGER
+            y: 9007199254740991.0,
+          );
           return newLyric;
         }).toList();
         double minX = beginningLyrics
             .map((l) => l.bounds.x)
             .reduce((a, b) => a < b ? a : b);
         for (var l in beginningLyrics) {
-          l.bounds.x -= minX;
+          l.bounds = l.bounds.copyWith(x: l.bounds.x - minX);
         }
       }
     }

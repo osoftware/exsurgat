@@ -738,7 +738,7 @@ abstract class TextElement extends ChantLayoutElement {
     if (resize != null) {
       options['font-size'] =
           span.properties['font-size'] ??
-          ctxt.textStyles[cssClass]!['font-size'] * resize!;
+          ctxt.textStyles[cssClass]!['size'] * resize!;
     }
     return options;
   }

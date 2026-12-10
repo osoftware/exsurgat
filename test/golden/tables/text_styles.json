@@ -1,0 +1,87 @@
+{
+  "css": ".supertitle { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:18.666666666666668px; font-kerning:normal; }\n.title { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:24.0px; font-kerning:normal; }\n.subtitle { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:16.0px; font-kerning:normal; }\n.leftRight { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:14.4px; font-kerning:normal; }\n.annotation { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:10.666666666666666px; font-kerning:normal; }\n.dropCap { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:64.0px; font-kerning:normal; }\n.al { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:16.0px; font-kerning:normal; }\n.choralSign { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:9.375px; font-kerning:normal; }\n.lyric { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:14.4px; font-kerning:normal; }\n.translation { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:12.0px; font-kerning:normal; }\n.note, .clef { fill: #000000ff }\n",
+  "styles": {
+    "dropCap": {
+      "padding": 1,
+      "size": 64.0,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.normal",
+      "font-variant": [],
+      "fill": null
+    },
+    "annotation": {
+      "padding": 1,
+      "size": 10.666666666666666,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.normal",
+      "font-variant": [],
+      "fill": null
+    },
+    "supertitle": {
+      "size": 18.666666666666668,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.normal",
+      "font-variant": [],
+      "fill": null
+    },
+    "title": {
+      "size": 24.0,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.normal",
+      "font-variant": [],
+      "fill": null
+    },
+    "subtitle": {
+      "size": 16.0,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.normal",
+      "font-variant": [],
+      "fill": null
+    },
+    "leftRight": {
+      "size": 14.4,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.normal",
+      "font-variant": [],
+      "fill": null
+    },
+    "al": {
+      "size": 16.0,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.italic",
+      "font-variant": [],
+      "fill": null
+    },
+    "choralSign": {
+      "size": 9.375,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.normal",
+      "font-variant": [],
+      "fill": null
+    },
+    "lyric": {
+      "size": 14.4,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.normal",
+      "font-variant": [],
+      "fill": null
+    },
+    "translation": {
+      "size": 12.0,
+      "font": "'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif",
+      "font-weight": "FontWeight.w400",
+      "font-style": "FontStyle.italic",
+      "font-variant": [],
+      "fill": null
+    }
+  }
+}

@@ -1,0 +1,1181 @@
+{
+  "name": "svg",
+  "props": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "xmlns:xlink": "http://www.w3.org/1999/xlink",
+    "version": "1.1",
+    "class": "ChantScore",
+    "width": 600.0,
+    "height": 77.09,
+    "viewBox": "-0.0 -0.0 600.0 77.09"
+  },
+  "children": [
+    {
+      "name": "g",
+      "props": {},
+      "children": [
+        {
+          "name": "defs",
+          "props": {},
+          "children": [
+            {
+              "name": "g",
+              "props": {
+                "id": "PunctumQuadratum",
+                "class": "glyph",
+                "transform": "scale(0.0625)"
+              },
+              "children": [
+                {
+                  "name": "path",
+                  "props": {
+                    "d": "M0-60.906c33.333 0 50 9.635 50 28.906v94.53C39.062 51.595 22.396 46.126 0 46.126s-39.063 5.47-50 16.406V-32c0-19.27 16.667-28.906 50-28.906z"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "id": "DoClef",
+                "class": "glyph",
+                "transform": "scale(0.0625)"
+              },
+              "children": [
+                {
+                  "name": "path",
+                  "props": {
+                    "d": "M0 98.406V-97.688C0-118 5.99-134.275 17.97-146.516c11.978-12.24 27.603-18.36 46.874-18.36 10.937 0 19.53 3.126 25.78 9.376s9.376 14.583 9.376 25v107.813l-6.25-5.47c-4.167-3.645-10.287-7.42-18.36-11.327-8.072-3.907-16.796-5.86-26.17-5.86-11.46 0-21.486 4.427-30.08 13.282-8.593 8.854-12.89 19.53-12.89 32.03s4.297 23.308 12.89 32.423c8.594 9.115 18.62 13.672 30.08 13.672 9.374 0 18.098-1.822 26.17-5.468 8.073-3.646 14.193-7.292 18.36-10.938l6.25-6.25V132c0 9.896-3.125 18.1-9.375 24.61-6.25 6.51-14.844 9.765-25.78 9.765-19.272 0-34.897-6.25-46.876-18.75C5.99 135.125 0 118.72 0 98.405z"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "style",
+              "props": {},
+              "children": [
+                ".supertitle { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:18.666666666666668px; font-kerning:normal; }\n.title { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:24.0px; font-kerning:normal; }\n.subtitle { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:16.0px; font-kerning:normal; }\n.leftRight { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:14.4px; font-kerning:normal; }\n.annotation { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:10.666666666666666px; font-kerning:normal; }\n.dropCap { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:64.0px; font-kerning:normal; }\n.al { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:16.0px; font-kerning:normal; }\n.choralSign { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:9.375px; font-kerning:normal; }\n.lyric { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:14.4px; font-kerning:normal; }\n.translation { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:12.0px; font-kerning:normal; }\n.note, .clef { fill: #000000ff }\n"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "g",
+          "props": {
+            "class": "Titles"
+          },
+          "children": []
+        },
+        {
+          "name": "g",
+          "props": {
+            "class": "chantLine",
+            "transform": "translate(0.0,58.75)",
+            "dataElementIndex": 0
+          },
+          "children": [
+            {
+              "name": "g",
+              "props": {
+                "class": "staffLines"
+              },
+              "children": [
+                {
+                  "name": "line",
+                  "props": {
+                    "key": -7,
+                    "x1": 0.0,
+                    "y1": -43.75,
+                    "x2": 600.0,
+                    "y2": -43.75,
+                    "stroke": "#dd0000ff",
+                    "strokeWidth": 0.8,
+                    "class": "staffLine"
+                  },
+                  "children": []
+                },
+                {
+                  "name": "line",
+                  "props": {
+                    "key": -5,
+                    "x1": 0.0,
+                    "y1": -31.25,
+                    "x2": 600.0,
+                    "y2": -31.25,
+                    "stroke": "#dd0000ff",
+                    "strokeWidth": 0.8,
+                    "class": "staffLine"
+                  },
+                  "children": []
+                },
+                {
+                  "name": "line",
+                  "props": {
+                    "key": -3,
+                    "x1": 0.0,
+                    "y1": -18.75,
+                    "x2": 600.0,
+                    "y2": -18.75,
+                    "stroke": "#dd0000ff",
+                    "strokeWidth": 0.8,
+                    "class": "staffLine"
+                  },
+                  "children": []
+                },
+                {
+                  "name": "line",
+                  "props": {
+                    "key": -1,
+                    "x1": 0.0,
+                    "y1": -6.25,
+                    "x2": 600.0,
+                    "y2": -6.25,
+                    "stroke": "#dd0000ff",
+                    "strokeWidth": 0.8,
+                    "class": "staffLine"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement DoClef",
+                "transform": "translate(0.0,0)"
+              },
+              "children": [
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#DoClef",
+                        "class": " clef",
+                        "dataSourceIndex": 24,
+                        "dataElementIndex": -1,
+                        "x": 0.0,
+                        "y": -43.75
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(12.345036836134122,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 28,
+                    "x": -4.0749969482421875,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "Al"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-0",
+                        "x": 3.125,
+                        "y": -18.75
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(55.827555361721366,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 33,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "le"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-1",
+                        "x": 3.125,
+                        "y": -25.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(84.91007999082424,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 38,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "lú"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-2",
+                        "x": 3.125,
+                        "y": -31.249999999999996
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(113.9926046199271,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 43,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "ia."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-3",
+                        "x": 3.125,
+                        "y": -25.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement HalfBar",
+                "transform": "translate(159.56262314551435,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 50,
+                    "x": -8.16249694824217,
+                    "y": 12.898437500000007,
+                    "class": "directive lyric",
+                    "textAnchor": "start",
+                    "style": {
+                      "fill": "Color(alpha: 1.0000, red: 0.8667, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "*"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -37.5,
+                        "width": 0.8,
+                        "height": 25.0,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 52,
+                        "dataElementIndex": 4
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement FullBar",
+                "transform": "translate(199.0013916711016,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 55,
+                    "x": -20.51874084472656,
+                    "y": 12.898437500000007,
+                    "class": "directive lyric",
+                    "textAnchor": "start",
+                    "style": {
+                      "fill": "Color(alpha: 1.0000, red: 0.8667, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "ij."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -43.75,
+                        "width": 0.8,
+                        "height": 37.5,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 59,
+                        "dataElementIndex": 5
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(238.44016019668885,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 62,
+                    "x": -4.0749969482421875,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "Al"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-4",
+                        "x": 3.125,
+                        "y": -18.75
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(281.9226787222761,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 67,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "le"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-5",
+                        "x": 3.125,
+                        "y": -25.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(311.00520335137895,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 72,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "lú"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-6",
+                        "x": 3.125,
+                        "y": -31.249999999999996
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(340.0877279804819,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 77,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "ia."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-7",
+                        "x": 3.125,
+                        "y": -25.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement QuarterBar",
+                "transform": "translate(372.32325522700984,0)"
+              },
+              "children": [
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -50.0,
+                        "width": 0.8,
+                        "height": 12.5,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 85,
+                        "dataElementIndex": 10
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement DoubleBar",
+                "transform": "translate(408.6947765871885,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 88,
+                    "x": -35.26098190661952,
+                    "y": 12.898437500000007,
+                    "class": "directive lyric",
+                    "textAnchor": "start",
+                    "style": {
+                      "fill": "Color(alpha: 1.0000, red: 0.8667, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "iij."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -43.75,
+                        "width": 0.8,
+                        "height": 37.5,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 93,
+                        "dataElementIndex": 11
+                      },
+                      "children": []
+                    },
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 5.45,
+                        "y": -43.75,
+                        "width": 0.8,
+                        "height": 37.5,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 93,
+                        "dataElementIndex": 11
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement QuarterBar",
+                "transform": "translate(444.5092995818293,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 97,
+                    "x": -0.7929985827042625,
+                    "y": 12.898437500000007,
+                    "class": "directive lyric",
+                    "textAnchor": "start",
+                    "style": {
+                      "fill": "Color(alpha: 1.0000, red: 0.8667, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "†"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -50.0,
+                        "width": 0.8,
+                        "height": 12.5,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 100,
+                        "dataElementIndex": 12
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(474.87382257647005,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 103,
+                    "x": -4.0749969482421875,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "Al"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-8",
+                        "x": 3.125,
+                        "y": -18.75
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(518.3563411020573,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 108,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "le"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-9",
+                        "x": 3.125,
+                        "y": -25.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement HalfBar",
+                "transform": "translate(534.7638718346758,0)"
+              },
+              "children": [
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -37.5,
+                        "width": 0.8,
+                        "height": 25.0,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 114,
+                        "dataElementIndex": 15
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(545.7214025672943,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 116,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "lú"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-10",
+                        "x": 3.125,
+                        "y": -31.249999999999996
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement FullBar",
+                "transform": "translate(562.1289332999128,0)"
+              },
+              "children": [
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -43.75,
+                        "width": 0.8,
+                        "height": 37.5,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 122,
+                        "dataElementIndex": 17
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(573.0864640325314,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 124,
+                    "x": -18.474990844726562,
+                    "y": 12.898437500000007,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "ia."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-11",
+                        "x": 3.125,
+                        "y": -25.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement DoubleBar",
+                "transform": "translate(593.75,0)"
+              },
+              "children": [
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -43.75,
+                        "width": 0.8,
+                        "height": 37.5,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 132,
+                        "dataElementIndex": 19
+                      },
+                      "children": []
+                    },
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 5.45,
+                        "y": -43.75,
+                        "width": 0.8,
+                        "height": 37.5,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 132,
+                        "dataElementIndex": 19
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 ## vNext
 
+* TEST: Add canvas and SVG rendering goldens adapted from upstream, including
+  scaled canvas output for the tree zoom case.
+* BUGFIX: Prevent a crash when rendering an accented curly brace.
+* BUGFIX: Export resized lyric text to SVG without a missing-font-size crash.
+* BUGFIX: Preserve repeated lyrics after a double bar when a line wraps.
 * BUGFIX: Wrap each text line against its own width, stop at explicit `<br>`
   breaks, and preserve whitespace when wrapping across styled spans.
 * BUGFIX: Allow line breaks after syllables ending in `/` or a space, while

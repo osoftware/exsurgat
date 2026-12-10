@@ -1,0 +1,467 @@
+{
+  "name": "svg",
+  "props": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "xmlns:xlink": "http://www.w3.org/1999/xlink",
+    "version": "1.1",
+    "class": "ChantScore",
+    "width": 600.0,
+    "height": 126.78593749999999,
+    "viewBox": "-0.0 -0.0 600.0 126.78593749999999"
+  },
+  "children": [
+    {
+      "name": "g",
+      "props": {},
+      "children": [
+        {
+          "name": "defs",
+          "props": {},
+          "children": [
+            {
+              "name": "g",
+              "props": {
+                "id": "PunctumQuadratum",
+                "class": "glyph",
+                "transform": "scale(0.05)"
+              },
+              "children": [
+                {
+                  "name": "path",
+                  "props": {
+                    "d": "M0-60.906c33.333 0 50 9.635 50 28.906v94.53C39.062 51.595 22.396 46.126 0 46.126s-39.063 5.47-50 16.406V-32c0-19.27 16.667-28.906 50-28.906z"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "id": "DoClef",
+                "class": "glyph",
+                "transform": "scale(0.05)"
+              },
+              "children": [
+                {
+                  "name": "path",
+                  "props": {
+                    "d": "M0 98.406V-97.688C0-118 5.99-134.275 17.97-146.516c11.978-12.24 27.603-18.36 46.874-18.36 10.937 0 19.53 3.126 25.78 9.376s9.376 14.583 9.376 25v107.813l-6.25-5.47c-4.167-3.645-10.287-7.42-18.36-11.327-8.072-3.907-16.796-5.86-26.17-5.86-11.46 0-21.486 4.427-30.08 13.282-8.593 8.854-12.89 19.53-12.89 32.03s4.297 23.308 12.89 32.423c8.594 9.115 18.62 13.672 30.08 13.672 9.374 0 18.098-1.822 26.17-5.468 8.073-3.646 14.193-7.292 18.36-10.938l6.25-6.25V132c0 9.896-3.125 18.1-9.375 24.61-6.25 6.51-14.844 9.765-25.78 9.765-19.272 0-34.897-6.25-46.876-18.75C5.99 135.125 0 118.72 0 98.405z"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "style",
+              "props": {},
+              "children": [
+                ".supertitle { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:18.666666666666668px; font-kerning:normal; }\n.title { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:24.0px; font-kerning:normal; }\n.subtitle { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:16.0px; font-kerning:normal; }\n.leftRight { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:14.4px; font-kerning:normal; }\n.annotation { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:10.666666666666666px; font-kerning:normal; }\n.dropCap { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:64.0px; font-kerning:normal; }\n.al { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:16.0px; font-kerning:normal; }\n.choralSign { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:7.5px; font-kerning:normal; }\n.lyric { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:14.4px; font-kerning:normal; }\n.translation { fill:#000000ff; font-family:'Palatino Linotype', Palatino, 'URW Palladio L', 'Book Antiqua', serif; font-size:12.0px; font-kerning:normal; }\n.note, .clef { fill: #000000ff }\n"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "g",
+          "props": {
+            "class": "Titles"
+          },
+          "children": []
+        },
+        {
+          "name": "g",
+          "props": {
+            "class": "chantLine",
+            "transform": "translate(0.0,82.3875)",
+            "dataElementIndex": 0
+          },
+          "children": [
+            {
+              "name": "g",
+              "props": {
+                "class": "staffLines"
+              },
+              "children": [
+                {
+                  "name": "line",
+                  "props": {
+                    "key": -7,
+                    "x1": 76.5,
+                    "y1": -35.0,
+                    "x2": 600.0,
+                    "y2": -35.0,
+                    "stroke": "#dd0000ff",
+                    "strokeWidth": 0.8,
+                    "class": "staffLine"
+                  },
+                  "children": []
+                },
+                {
+                  "name": "line",
+                  "props": {
+                    "key": -5,
+                    "x1": 76.5,
+                    "y1": -25.0,
+                    "x2": 600.0,
+                    "y2": -25.0,
+                    "stroke": "#dd0000ff",
+                    "strokeWidth": 0.8,
+                    "class": "staffLine"
+                  },
+                  "children": []
+                },
+                {
+                  "name": "line",
+                  "props": {
+                    "key": -3,
+                    "x1": 76.5,
+                    "y1": -15.0,
+                    "x2": 600.0,
+                    "y2": -15.0,
+                    "stroke": "#dd0000ff",
+                    "strokeWidth": 0.8,
+                    "class": "staffLine"
+                  },
+                  "children": []
+                },
+                {
+                  "name": "line",
+                  "props": {
+                    "key": -1,
+                    "x1": 76.5,
+                    "y1": -5.0,
+                    "x2": 600.0,
+                    "y2": -5.0,
+                    "stroke": "#dd0000ff",
+                    "strokeWidth": 0.8,
+                    "class": "staffLine"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "text",
+              "props": {
+                "dataSourceIndex": 86,
+                "x": 38.25,
+                "y": 12.3984375,
+                "class": "dropCap",
+                "textAnchor": "middle",
+                "style": {}
+              },
+              "children": [
+                {
+                  "name": "tspan",
+                  "props": {
+                    "dataSourceIndex": 0,
+                    "class": null,
+                    "style": {
+                      "line-height": 1.0
+                    }
+                  },
+                  "children": [
+                    "A"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {},
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 0,
+                    "x": 38.25,
+                    "y": -74.05546875,
+                    "class": "annotation",
+                    "textAnchor": "middle",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "Ant."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 0,
+                    "x": 38.25,
+                    "y": -62.32213541666667,
+                    "class": "annotation",
+                    "textAnchor": "middle",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "VIII"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 0,
+                    "x": 38.25,
+                    "y": -50.588802083333334,
+                    "class": "annotation",
+                    "textAnchor": "middle",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "g"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 0,
+                    "x": 38.25,
+                    "y": -38.85546875,
+                    "class": "annotation",
+                    "textAnchor": "middle",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 3,
+                        "class": null,
+                        "style": {
+                          "font-weight": "FontWeight.w700"
+                        }
+                      },
+                      "children": [
+                        "x"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement DoClef",
+                "transform": "translate(76.5,0)"
+              },
+              "children": [
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#DoClef",
+                        "class": " clef",
+                        "dataSourceIndex": 82,
+                        "dataElementIndex": -1,
+                        "x": 0.0,
+                        "y": -35.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(87.75,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 87,
+                    "x": -4.6999969482421875,
+                    "y": 12.3984375,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        ""
+                      ]
+                    },
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "-"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-0",
+                        "x": 2.5,
+                        "y": -15.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement Punctum",
+                "transform": "translate(104.14999389648438,0)"
+              },
+              "children": [
+                {
+                  "name": "text",
+                  "props": {
+                    "dataSourceIndex": 90,
+                    "x": -19.099990844726562,
+                    "y": 12.3984375,
+                    "class": "lyric",
+                    "textAnchor": "start",
+                    "style": {}
+                  },
+                  "children": [
+                    {
+                      "name": "tspan",
+                      "props": {
+                        "dataSourceIndex": 0,
+                        "class": null,
+                        "style": {}
+                      },
+                      "children": [
+                        "ve"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "use",
+                      "props": {
+                        "xlink:href": "#PunctumQuadratum",
+                        "class": " note",
+                        "id": "note-1",
+                        "x": 2.5,
+                        "y": -20.0
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "g",
+              "props": {
+                "class": "ChantNotationElement DoubleBar",
+                "transform": "translate(115.39999389648438,0)"
+              },
+              "children": [
+                {
+                  "name": "g",
+                  "props": {
+                    "class": "Notation"
+                  },
+                  "children": [
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 0.0,
+                        "y": -35.0,
+                        "width": 0.8,
+                        "height": 30.0,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 97,
+                        "dataElementIndex": 2
+                      },
+                      "children": []
+                    },
+                    {
+                      "name": "rect",
+                      "props": {
+                        "x": 4.2,
+                        "y": -35.0,
+                        "width": 0.8,
+                        "height": 30.0,
+                        "fill": "#000000ff",
+                        "class": "dividerLine",
+                        "dataSourceIndex": 97,
+                        "dataElementIndex": 2
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
