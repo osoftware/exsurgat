@@ -12,6 +12,8 @@
 * BUGFIX: Preserve other GABC header array entries when editing one entry.
 * BUGFIX: Suppress syllable connectors after en or em dashes.
 * BUGFIX: Avoid rendering an explicit ending custos twice.
+* BUGFIX: Preserve text and explicit line breaks when wrapping text across
+  multiple lines.
 
 ## 0.4.1
 

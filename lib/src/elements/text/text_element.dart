@@ -195,6 +195,7 @@ abstract class TextElement extends ChantLayoutElement {
       spans.add(span);
       if (newLineInNextSpan > 0) {
         span.newLine = newLineInNextSpan;
+        span.forcedNewLine = newLineInNextSpan;
         newLineInNextSpan = 0;
         for (final (start, end) in newLineSources) {
           mapText('\n', start, end);
@@ -497,10 +498,11 @@ abstract class TextElement extends ChantLayoutElement {
     if (resetNewLines) {
       for (final span in spans) {
         span.xOffset = null;
-        if (span.newLine > 0) {
-          span.newLine = 0;
-          span.text = " ${span.text}";
+        final wrappedLines = span.newLine - span.forcedNewLine;
+        if (wrappedLines > 0) {
+          span.text = '${' ' * wrappedLines}${span.text}';
         }
+        span.newLine = span.forcedNewLine;
       }
     }
 
@@ -529,65 +531,91 @@ abstract class TextElement extends ChantLayoutElement {
       } else {
         if (firstLineMaxWidth < 0) firstLineMaxWidth = maxWidth;
         this.firstLineMaxWidth = firstLineMaxWidth;
-        RegExpMatch? lastMatch;
         final regex = RegExp(r'\s+|$', multiLine: true);
+        final matches = regex.allMatches(text).toList();
         double max = firstLineMaxWidth;
-        for (final match in regex.allMatches(text)) {
-          if (lastMatch == null || match.start > lastMatch.start) {
-            var width = measureSubstring(ctxt, match.start);
-            if (width > max && lastMatch != null) {
-              var spanIndex = 0, length = 0;
-              while (length < lastMatch.start && spanIndex < spans.length) {
-                var span = spans[spanIndex++];
-                length += span.text.length + span.newLine;
-              }
-              if (length > lastMatch.start || spanIndex >= spans.length) {
-                var span = spans[--spanIndex];
-                length -= span.text.length;
-              }
-              var splitSpan = spans[spanIndex];
-              var textLeft = splitSpan.text.substring(
-                0,
-                lastMatch.start - length,
-              );
+        var lineStart = 0;
+        // Number of characters removed from spans at previous wrapping breaks.
+        // Indices into the original text are this many characters later in spans.
+        var removed = 0;
+        while (lineStart < matches.length) {
+          // Find first match whose line would be too wide. Break at prior match.
+          var index = lineStart + 1;
+          while (index < matches.length &&
+              measureSubstring(ctxt, matches[index].start - removed) <= max) {
+            index++;
+          }
+          if (index >= matches.length) break;
 
-              rightAligned =
-                  max == firstLineMaxWidth && firstLineMaxWidth != maxWidth;
-              final newSpans = [
+          final lastMatch = matches[index - 1];
+          final match = matches[index];
+          final breakStart = lastMatch.start - removed;
+          var spanIndex = 0;
+          var length = 0;
+          while (spanIndex < spans.length - 1 &&
+              length + spans[spanIndex].text.length <= breakStart) {
+            length += spans[spanIndex++].text.length;
+          }
+
+          final splitSpan = spans[spanIndex];
+          final nextSpan = spanIndex + 1 < spans.length
+              ? spans[spanIndex + 1]
+              : null;
+          final splitIndex = (breakStart - length)
+              .clamp(0, splitSpan.text.length)
+              .toInt();
+          final textLeft = splitSpan.text.substring(0, splitIndex);
+          final textRight = splitSpan.text.substring(
+            (breakStart + lastMatch[0]!.length - length)
+                .clamp(0, splitSpan.text.length)
+                .toInt(),
+          );
+          // A <br> already breaks at this whitespace; do not add another break.
+          final alreadyBroken = textLeft.isNotEmpty
+              ? textRight.isEmpty && nextSpan != null && nextSpan.newLine > 0
+              : splitSpan.newLine > 0;
+
+          rightAligned =
+              max == firstLineMaxWidth && firstLineMaxWidth != maxWidth;
+          if (!alreadyBroken) {
+            removed +=
+                splitSpan.text.length - textLeft.length - textRight.length;
+            final newSpans = <TextSpan>[];
+            if (textLeft.isNotEmpty) {
+              final leftSpan = TextSpan(
+                textLeft,
+                splitSpan.propertyArray,
+                splitSpan.activeTags,
+                splitSpan.index,
+                {'newLine': splitSpan.newLine},
+              );
+              leftSpan.forcedNewLine = splitSpan.forcedNewLine;
+              newSpans.add(leftSpan);
+            }
+            if (textRight.isNotEmpty) {
+              newSpans.add(
                 TextSpan(
-                  textLeft,
+                  textRight,
                   splitSpan.propertyArray,
                   splitSpan.activeTags,
+                  splitSpan.index,
+                  {'newLine': 1},
                 ),
-              ];
-              if (lastMatch.start + lastMatch[0]!.length - length <
-                  splitSpan.text.length) {
-                final textRight = splitSpan.text.substring(
-                  lastMatch.start + lastMatch[0]!.length - length,
-                );
-                newSpans.add(
-                  TextSpan(
-                    textRight,
-                    splitSpan.propertyArray,
-                    splitSpan.activeTags,
-                    0,
-                    {'newLine': 1},
-                  ),
-                );
-              } else if (spans.length > spanIndex + 1) {
-                spans[spanIndex + 1].newLine = 1;
-              }
-              spans.replaceRange(spanIndex, spanIndex + 1, newSpans);
-              needsLayout = true;
-              max = maxWidth;
-              if (match.start == text.length ||
-                  measureSubstring(ctxt) <= maxWidth) {
-                break;
-              }
-              width = 0;
+              );
+            } else if (nextSpan != null) {
+              nextSpan.newLine = 1;
             }
-            lastMatch = match;
+            spans.replaceRange(spanIndex, spanIndex + 1, newSpans);
+            needsLayout = true;
           }
+
+          max = maxWidth;
+          if (match.start == text.length ||
+              measureSubstring(ctxt) <= maxWidth) {
+            break;
+          }
+          // The too-wide match starts the next line, so it remains eligible.
+          lineStart = index;
         }
       }
       recalculateMetrics(ctxt, false);
@@ -853,6 +881,7 @@ class TextSpan {
     if (extraProps != null) {
       xOffset = extraProps['xOffset'] as double?;
       newLine = extraProps['newLine'];
+      forcedNewLine = extraProps['forcedNewLine'] ?? 0;
     }
   }
 
@@ -861,6 +890,7 @@ class TextSpan {
   final int index;
   double? xOffset;
   int newLine = 0;
+  int forcedNewLine = 0;
 
   Map<String, dynamic> get properties {
     final result = <String, dynamic>{};
@@ -882,6 +912,7 @@ class TextSpan {
     );
     result.xOffset = xOffset;
     result.newLine = newLine;
+    result.forcedNewLine = forcedNewLine;
     return result;
   }
 

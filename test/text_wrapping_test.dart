@@ -1,0 +1,115 @@
+import 'package:exsurgat/internals.dart';
+import 'package:exsurgat/src/chant_context.dart';
+import 'package:exsurgat/src/text_measurer.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('wrapping a title across several lines preserves text and breaks', () {
+    final context = ChantContext()..textMeasurer = _FixedWidthTextMeasurer();
+    const words =
+        'Ad te levávi ánimam meam Deus meus in te confído non erubéscam '
+        'neque irrídeant me inimíci mei';
+    final title = Title(context, words);
+
+    List<String> wrap(int characters) {
+      title.setMaxWidth(context, characters * 10);
+      final wrappedLines = _lines(title);
+      expect(wrappedLines.join(' '), words);
+      expect(title.numLines, wrappedLines.length);
+      for (var i = 0; i < wrappedLines.length; i++) {
+        expect(wrappedLines[i].length, lessThanOrEqualTo(characters));
+        if (i + 1 < wrappedLines.length) {
+          final next =
+              '${wrappedLines[i]} ${wrappedLines[i + 1].split(' ').first}';
+          expect(next.length, greaterThan(characters));
+        }
+      }
+      return wrappedLines;
+    }
+
+    expect(wrap(60), hasLength(2));
+    expect(wrap(20), [
+      'Ad te levávi ánimam',
+      'meam Deus meus in te',
+      'confído non',
+      'erubéscam neque',
+      'irrídeant me inimíci',
+      'mei',
+    ]);
+    expect(wrap(14), [
+      'Ad te levávi',
+      'ánimam meam',
+      'Deus meus in',
+      'te confído non',
+      'erubéscam',
+      'neque',
+      'irrídeant me',
+      'inimíci mei',
+    ]);
+    expect(wrap(1000), hasLength(1));
+    expect(wrap(20), hasLength(6));
+  });
+
+  test(
+    'wrapping styled text keeps explicit breaks and avoids duplicate breaks',
+    () {
+      final context = ChantContext()..textMeasurer = _FixedWidthTextMeasurer();
+      final title = Title(
+        context,
+        'Ad te <i>levávi</i> ánimam<br>meam Deus meus '
+        '<i>in te confído</i> non erubéscam',
+      );
+
+      title.setMaxWidth(context, 120);
+
+      expect(_lines(title), [
+        'Ad te levávi',
+        'ánimam',
+        'meam Deus',
+        'meus in te',
+        'confído non',
+        'erubéscam',
+      ]);
+      expect(title.numLines, 6);
+    },
+  );
+}
+
+List<String> _lines(TextElement element) {
+  final lines = <String>[''];
+  for (final span in element.spans) {
+    for (var i = 0; i < span.newLine; i++) {
+      lines.add('');
+    }
+    lines[lines.length - 1] += span.text;
+  }
+  return lines;
+}
+
+class _FixedWidthTextMeasurer extends TextMeasurer {
+  @override
+  TextBoundsAlign get align => TextBoundsAlign.top;
+
+  @override
+  Rect measureTextBounds(
+    TextElement textElement,
+    ChantContext context, [
+    int? length,
+  ]) {
+    var remaining = length ?? textElement.text.length;
+    var lineWidth = 0;
+    var maxLineWidth = 0;
+    for (final span in textElement.spans) {
+      if (span.newLine > 0) {
+        if (lineWidth > maxLineWidth) maxLineWidth = lineWidth;
+        lineWidth = 0;
+      }
+      final taken = span.text.length < remaining ? span.text.length : remaining;
+      lineWidth += taken;
+      remaining -= taken;
+      if (remaining <= 0) break;
+    }
+    if (lineWidth > maxLineWidth) maxLineWidth = lineWidth;
+    return Rect.fromXYWH(0, 0, maxLineWidth * 10, 10);
+  }
+}
