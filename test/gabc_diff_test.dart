@@ -4,6 +4,7 @@ import 'package:exsurgat/src/ast.dart';
 import 'package:exsurgat/src/chant_context.dart';
 import 'package:exsurgat/src/core.dart';
 import 'package:exsurgat/src/elements/notation/accidental.dart';
+import 'package:exsurgat/src/elements/notation/clefs/chi_rho_clef.dart';
 import 'package:exsurgat/src/elements/notation/neumes/neume.dart';
 import 'package:exsurgat/src/elements/notation/neumes/note.dart';
 import 'package:exsurgat/src/gabc.dart';
@@ -141,23 +142,24 @@ void main() {
         ('f', -3),
         ('f9', -2),
         ('g0', -2),
-        ('g', -1),
+        ('g', -2),
         ('g9', -1),
         ('h0', -1),
         ('h', 0),
         ('h9', 1),
         ('i0', 1),
-        ('i', 2),
+        ('i', 1),
         ('i9', 2),
         ('j0', 2),
         ('j', 3),
         ('j9', 4),
         ('k0', 4),
+        ('k', 4),
         ('k9', 5),
         ('l0', 5),
         ('l', 6),
         ('m0', 7),
-        ('m', 8),
+        ('m', 7),
         ('m9', 8),
       ];
 
@@ -185,6 +187,17 @@ void main() {
         Pitch(Step.te.value, 1),
       );
 
+      for (final letter in 'acegikm'.split('')) {
+        final spaceNotes = parseNotes(
+          '(xp3) ($letter) (${letter}0) (${letter}9)',
+        );
+        expect(spaceNotes[0].staffPositionOffset, closeTo(-1 / 3, 1e-9));
+        expect(spaceNotes[0].staffPosition, spaceNotes[1].staffPosition);
+        expect(spaceNotes[0].pitch, spaceNotes[1].pitch);
+        expect(spaceNotes[2].staffPositionOffset, closeTo(1 / 3, 1e-9));
+        expect(spaceNotes[2].pitch, isNot(spaceNotes[0].pitch));
+      }
+
       for (final clef in ['xp1', 'xp2', 'xp3', 'xp4', 'xp-2']) {
         final lineNotes = parseNotes('($clef) (d) (f) (h) (j) (l)');
         final clefLine = int.parse(clef.substring(clef.length - 1)) - 1;
@@ -196,6 +209,14 @@ void main() {
           );
         }
       }
+    });
+
+    test('Chi-Rho midpoint pitch conversion rounds down', () {
+      final clef = ChiRhoClef(staffPosition: 0, octave: 2);
+      final doPitch = Pitch(Step.ut.value, 2).toInt();
+
+      expect(clef.pitchAtStaffPosition(1 / 3).toInt(), doPitch);
+      expect(clef.pitchAtStaffPosition(-1 / 3).toInt(), doPitch - 1);
     });
 
     test('reparses retained notes when clef kind changes', () {

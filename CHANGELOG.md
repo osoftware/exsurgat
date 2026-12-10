@@ -1,5 +1,8 @@
 ## vNext
 
+* BUGFIX: Under Chi-Rho clefs, notes on spaces without an explicit `9` now
+  use the bottom of the space (as if marked `0`); midpoint pitch conversion
+  rounds down.
 * FEATURE: Apply GABC `0`/`9` pitch nudges only under Chi-Rho clefs and map
   Chi-Rho staff positions chromatically; recalculate retained notes and
   automatic custodes when clef context changes.

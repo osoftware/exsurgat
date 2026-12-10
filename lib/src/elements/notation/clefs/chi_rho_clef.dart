@@ -37,9 +37,9 @@ class ChiRhoClef extends Clef {
 
   /// Converts a possibly nudged staff position to its nearest chromatic pitch.
   Pitch pitchAtStaffPosition(double staffPosition) {
-    // Midpoints round toward the higher pitch, including below the clef line.
-    final halfSteps = ((staffPosition - this.staffPosition) * 3 / 2 + 0.5)
-        .floor();
+    // Midpoints round down to the lower pitch, including below the clef line.
+    final halfSteps = ((staffPosition - this.staffPosition) * 3 / 2 - 0.5)
+        .ceil();
     final octaveOffset = halfSteps ~/ 12;
     var step = halfSteps - octaveOffset * 12;
 

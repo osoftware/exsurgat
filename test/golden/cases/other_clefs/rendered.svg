@@ -74,7 +74,7 @@
         <tspan data-source-index="0" style="">d</tspan>
       </text>
       <g class="Notation">
-        <use xlink:href="#PunctumQuadratum" class=" note" id="note-3" x="3.125" y="-25.0"/>
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-3" x="3.125" y="-22.916666666666664"/>
       </g>
     </g>
     <g class="ChantNotationElement ChiRhoClef" transform="translate(206.35431250000002,0)">
@@ -100,7 +100,7 @@
         <tspan data-source-index="0" style="">f</tspan>
       </text>
       <g class="Notation">
-        <use xlink:href="#PunctumQuadratum" class=" note" id="note-5" x="3.125" y="-12.5"/>
+        <use xlink:href="#PunctumQuadratum" class=" note" id="note-5" x="3.125" y="-10.416666666666668"/>
       </g>
     </g>
     <g class="ChantNotationElement DoubleBar" transform="translate(290.446125,0)">

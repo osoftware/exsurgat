@@ -68,7 +68,7 @@
       <g class="Notation">
         <use xlink:href="#PodatusLower" class=" note" id="note-5" x="3.125" y="-14.583333333333332"/>
         <rect x="5.45" y="-25.0" width="0.8" height="12.5" fill="#000000ff" class="neumeLine"/>
-        <use xlink:href="#PodatusUpper" class=" note" id="note-6" x="6.25" y="-25.0"/>
+        <use xlink:href="#PodatusUpper" class=" note" id="note-6" x="6.25" y="-22.916666666666664"/>
       </g>
     </g>
     <g class="ChantNotationElement DoubleBar" transform="translate(359.03495043945316,0)">

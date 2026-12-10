@@ -2075,12 +2075,14 @@ class Gabc {
     Clef clef,
   ) {
     final staffPosition = gabcHeightToExsurgeHeight(gabcAtom[0]);
-    final offset = clef is ChiRhoClef
-        ? getStaffPositionOffset(
-            staffPosition,
-            gabcAtom.length > 1 ? gabcAtom[1] : null,
-          )
-        : 0.0;
+    var offset = 0.0;
+    if (clef is ChiRhoClef) {
+      var zeroOrNine = gabcAtom.length > 1 ? gabcAtom[1] : null;
+      if (staffPosition % 2 == 0 && zeroOrNine != '9') {
+        zeroOrNine = '0';
+      }
+      offset = getStaffPositionOffset(staffPosition, zeroOrNine);
+    }
     if (note is Note) {
       note.staffPositionOffset = offset;
       note.staffPosition = staffPosition + offset.round();
