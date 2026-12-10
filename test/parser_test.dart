@@ -8,6 +8,40 @@ import 'package:exsurgat/src/gabc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('Lyric connector spans', () {
+    test('only exist for syllables that allow a connector', () {
+      final context = ChantContext();
+
+      expect(
+        Lyric(context, 'a', LyricType.beginningSyllable).connectorSpan,
+        isNotNull,
+      );
+      expect(
+        Lyric(context, 'a', LyricType.middleSyllable).connectorSpan,
+        isNotNull,
+      );
+      expect(
+        Lyric(context, 'a', LyricType.singleSyllable).connectorSpan,
+        isNull,
+      );
+      expect(
+        Lyric(context, 'a', LyricType.endingSyllable).connectorSpan,
+        isNull,
+      );
+    });
+
+    test('only adds connector spans to connector syllables', () {
+      final ctxt = ChantContext();
+
+      expect(
+        Lyric(ctxt, 'a', LyricType.beginningSyllable).connectorSpan,
+        isNotNull,
+      );
+      expect(Lyric(ctxt, 'a', LyricType.singleSyllable).connectorSpan, isNull);
+      expect(Lyric(ctxt, 'a', LyricType.endingSyllable).connectorSpan, isNull);
+    });
+  });
+
   group('Parser', () {
     final ctxt = ChantContext();
     final gabcSource = '''
@@ -119,6 +153,17 @@ Ex(aba)ur(dcd)gat(fg.) de(ab)us(fg.)
       expect(lyric.preventConnector, isFalse);
       lyric.setNeedsConnector(true);
       expect(lyric.needsConnector, isTrue);
+    });
+
+    test('Strips trailing whitespace from a lyric after a pipe', () {
+      final words = Gabc.fromSource(ctxt, '(c4) a|bus\t (g)');
+      final lyrics = words
+          .expand((word) => word.notations)
+          .expand((notation) => notation.lyrics)
+          .toList();
+
+      expect(lyrics.map((lyric) => lyric.originalText), ['a', 'bus']);
+      expect(lyrics.last.lyricType, LyricType.endingSyllable);
     });
 
     test('Keeps translation end after editing a later translation', () {
@@ -340,6 +385,47 @@ Ex(aba)ur(dcd)gat(fg.) de(ab)us(fg.)
 
       expect(neume.notes[1].bounds.x, greaterThan(neume.notes[0].bounds.x));
       expect(secondText.bounds.x, greaterThan(firstText.bounds.x));
+    });
+
+    test('trims all trailing whitespace from lyric text after a pipe', () {
+      final words = Gabc.fromSource(ChantContext(), '(c4) a|bus\t (g)');
+      final lyrics = words
+          .expand((word) => word.notations)
+          .expand((notation) => notation.lyrics)
+          .toList();
+
+      expect(lyrics.map((lyric) => lyric.originalText), ['a', 'bus']);
+      expect(lyrics.last.lyricType, LyricType.endingSyllable);
+    });
+
+    test('allows line breaks after neumes with dynamic trailing spacing', () {
+      final neumes = Gabc.fromSource(
+        ChantContext(),
+        '(c4) a(f/g//h fg!h)',
+      ).expand((word) => word.notations).whereType<Neume>().toList();
+
+      expect(neumes.map((neume) => neume.allowLineBreakBeforeNext), [
+        true,
+        true,
+        true,
+        false,
+        false,
+      ]);
+    });
+
+    test('allows line breaks after neumes separated by space or slash', () {
+      final neumes = Gabc.fromSource(
+        ChantContext(),
+        '%%\n(c4) a(f/g//h fg!h)',
+      ).expand((word) => word.notations).whereType<Neume>().toList();
+
+      expect(neumes.map((neume) => neume.allowLineBreakBeforeNext), [
+        true,
+        true,
+        true,
+        false,
+        false,
+      ]);
     });
   });
   group('Document', () {
