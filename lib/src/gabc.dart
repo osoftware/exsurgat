@@ -51,12 +51,34 @@ final RegExp _braceSpecRegex = RegExp(
 final RegExp _trailingSpaceSpec = RegExp(
   r'(?<cuts>\/+)(?:(?<half>0)|(?:\[(?<factor>-?[0-9]+(?:\.?[0-9]*))\]))?',
 );
-final RegExp regexHeaderEnd = RegExp(r'(?:^|\n)%%\s?\n');
+final RegExp regexHeaderEnd = RegExp(r'(?:^|\n)%%+[ \t\r]*(?:\n|$)');
+final RegExp regexHeaderEndLine = RegExp(r'^%%+[ \t\r]*$');
 final RegExp regexHeaderLine = RegExp(
-  r'^([\w\-_.]+):\s*((?:[^;\r\n]|;[ \t])*)(?:;|$)',
+  r'^([\w\-_.]+):\s*(.*?)(;;?[ \t]*)?$',
   caseSensitive: false,
 );
+final RegExp regexHeaderValueEnd = RegExp(r'^(.*?);;?[ \t]*$');
+final RegExp regexHeaderNotValue = RegExp(r'^(?:[\w\-_.]+:|[%#])');
 final RegExp regexHeaderComment = RegExp(r'^%.*');
+
+({List<String> values, int end})? _multiLineHeaderValue(
+  List<String> lines,
+  int start,
+) {
+  final values = <String>[];
+  for (var i = start + 1; i < lines.length; ++i) {
+    if (regexHeaderNotValue.hasMatch(lines[i])) break;
+    final match = regexHeaderValueEnd.firstMatch(lines[i]);
+    if (match != null) {
+      return (values: [...values, match.group(1)!], end: i);
+    }
+    values.add(lines[i]);
+  }
+  return null;
+}
+
+List<String> _headerLines(String key, String value) =>
+    value.contains('\n') ? '$key: $value;;'.split('\n') : ['$key: $value;'];
 
 int _elementCountForNotations(List<ChantNotationElement> items) {
   return items.fold(0, (sum, item) {
@@ -94,7 +116,14 @@ class GabcHeader {
             RegExp(r'-([a-z])'),
             (m) => m.group(1)!.toUpperCase(),
           );
-          final value = lineMatch.group(2)!;
+          var value = lineMatch.group(2)!;
+          final multiLine = lineMatch.group(3) == null
+              ? _multiLineHeaderValue(lines, i)
+              : null;
+          if (multiLine != null) {
+            value = [value, ...multiLine.values].join('\n');
+            i = multiLine.end;
+          }
           if (this[key] != null) {
             final arrayName = '${key}Array';
             if (this[arrayName] == null) {
@@ -106,7 +135,7 @@ class GabcHeader {
           }
           if (camelKey != key) this[camelKey] = this[key];
         } else if ((lineMatch = regexHeaderComment.firstMatch(line)) != null) {
-          if (line != '%%') {
+          if (!regexHeaderEndLine.hasMatch(line)) {
             lineMatch = regexHeaderLine.firstMatch(line.substring(1));
             if (lineMatch != null) {
               final key = lineMatch.group(1)!;
@@ -275,20 +304,20 @@ class GabcHeader {
         final array = _values['${key}Array'];
         if (array != null) {
           for (var i = 0; i < (array as List).length; ++i) {
-            result.add('$key: ${array[i]};');
+            result.addAll(_headerLines(key, array[i] as String));
           }
         } else {
-          result.add('$key: ${_values[key]};');
+          result.addAll(_headerLines(key, _values[key] as String));
         }
       } else {
         processedKeys.add(key);
         final array = _values['${key}Array'];
         if (array != null) {
           for (var i = 0; i < (array as List).length; ++i) {
-            result.add('$key: ${array[i]};');
+            result.addAll(_headerLines(key, array[i] as String));
           }
         } else {
-          result.add('$key: ${_values[key]};');
+          result.addAll(_headerLines(key, _values[key] as String));
         }
       }
     }

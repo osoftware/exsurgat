@@ -1,5 +1,7 @@
 ## vNext
 
+* BUGFIX: Read Gregorio multi-line GABC header values and recognize `%%+`
+  header delimiters; serialize multi-line values with `;;`.
 * BUGFIX: Under Chi-Rho clefs, notes on spaces without an explicit `9` now
   use the bottom of the space (as if marked `0`); midpoint pitch conversion
   rounds down.
