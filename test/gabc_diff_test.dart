@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:exsurgat/src/ast.dart';
 import 'package:exsurgat/src/chant_context.dart';
+import 'package:exsurgat/src/elements/notation/accidental.dart';
 import 'package:exsurgat/src/elements/notation/neumes/neume.dart';
 import 'package:exsurgat/src/gabc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +27,9 @@ List<Object?> _snapshot(List<Word> words) => [
           [
             notation.runtimeType.toString(),
             notation.sourceIndex,
+            notation.trailingSpace.runtimeType.toString(),
+            notation.trailingSpace.toGabcString(),
+            if (notation is Accidental) notation.pitch?.toInt(),
             [for (final lyric in notation.lyrics) _textSnapshot(lyric)],
             [for (final text in notation.alText) _textSnapshot(text)],
             [for (final text in notation.translationText) _textSnapshot(text)],
@@ -33,6 +39,9 @@ List<Object?> _snapshot(List<Word> words) => [
                   [
                     note.sourceGabc,
                     note.sourceIndex,
+                    note.pitch?.toInt(),
+                    note.braceStart?.automatic,
+                    note.braceEnd?.automatic,
                     note.choralSign?.sourceIndex,
                     note.alText?.sourceIndex,
                     [for (final mora in note.morae) mora.sourceIndex],
@@ -70,6 +79,12 @@ void _expectValidDiff(List<Word> before, List<String> after) {
   expect(rebuiltAfter, after);
 }
 
+List<int> _accidentalPitches(List<Word> words) => [
+  for (final word in words)
+    for (final notation in word.notations)
+      if (notation is Accidental) notation.pitch!.toInt(),
+];
+
 void main() {
   group('GABC diff optimization', () {
     test('diff remains valid with repeated words and shared suffixes', () {
@@ -79,6 +94,64 @@ void main() {
       final after = Gabc.splitWords(updated);
 
       _expectValidDiff(before, after);
+    });
+
+    test('recomputes a kept accidental pitch after a clef change', () {
+      const beforeSource = '(c4) x(f) a(ix) b(g)';
+      const updatedSource = '(c4) x(f) (f3) a(ix) b(g)';
+      final ctxt = ChantContext();
+      final mappings = Gabc.fromSource(ctxt, beforeSource);
+
+      Gabc.updateAstFromSource(ctxt, mappings, updatedSource);
+      final fresh = Gabc.fromSource(ChantContext(), updatedSource);
+
+      expect(_accidentalPitches(mappings), _accidentalPitches(fresh));
+    });
+
+    test('kept words replay clefs, accidentals and note offsets', () {
+      final edits = [
+        ['(f3) b(ixi) d(ix) e(h)', '(c4) b(ixi) d(ix) e(h)'],
+        ['(c4) a(ix) (f3) b(i) z(g)', '(c4) a(i) (f3) b(i) z(g)'],
+        ['(f3) (ix) (i) z(g)', '(f3) (i) z(g)'],
+        ['(c4) x(f) a(e0f9) z(g)', '(f3) x(f) a(e0f9) z(g)'],
+        ['(c4) a(f)', ''],
+        ['(c4) a(f)', '(c4) a(f) b(g) '],
+        ['(c4) a(f)', '(c4) a(f) b(g)'],
+        ['(c4) a(f) ', '(c4) a(f) a(f) '],
+        ['', '  '],
+      ];
+      for (final edit in edits) {
+        final ctxt = ChantContext();
+        final mappings = Gabc.fromSource(ctxt, edit[0]);
+        Gabc.updateAstFromSource(ctxt, mappings, edit[1]);
+        final fresh = Gabc.fromSource(ChantContext(), edit[1]);
+        expect(_snapshot(mappings), _snapshot(fresh), reason: '$edit');
+      }
+    });
+
+    test('fresh and incremental parses isolate accidental and brace state', () {
+      final expected = _snapshot(Gabc.fromSource(ChantContext(), '(i)'));
+      Gabc.fromSource(ChantContext(), '(ix)');
+      expect(_snapshot(Gabc.fromSource(ChantContext(), '(i)')), expected);
+
+      final noBrace = _snapshot(Gabc.fromSource(ChantContext(), 'a(f)'));
+      Gabc.fromSource(ChantContext(), 'y(g[ub:0;4mm])');
+      expect(_snapshot(Gabc.fromSource(ChantContext(), 'a(f)')), noBrace);
+      Gabc.fromSource(ChantContext(), 'y(g[ub:0;4mm])');
+      final mappings = Gabc.fromSource(ChantContext(), 'x(h)');
+      Gabc.fromSource(ChantContext(), 'y(g[ub:0;4mm])');
+      Gabc.updateAstFromSource(ChantContext(), mappings, 'a(f)');
+      expect(_snapshot(mappings), noBrace);
+
+      final kept = Gabc.fromSource(ChantContext(), '(i) z(g)');
+      final keptNote = (kept.first.notations.first as Neume).notes.first;
+      Gabc.fromSource(ChantContext(), '(ix) y(g[ub:0;4mm])');
+      Gabc.updateAstFromSource(ChantContext(), kept, '(i) z(h)');
+      expect((kept.first.notations.first as Neume).notes.first, same(keptNote));
+      expect(
+        _snapshot(kept),
+        _snapshot(Gabc.fromSource(ChantContext(), '(i) z(h)')),
+      );
     });
 
     test('incremental parse keeps every source index equal to fresh parse', () {
@@ -124,12 +197,19 @@ void main() {
         'Ps.(::)',
         'Ky(f)',
         'ri(gh)',
+        '(f3)',
+        '(cb3)',
+        'a(ix)',
+        'd(ixi)',
+        '(ixhi)',
+        'e(hy)',
+        'o(i#i)',
+        'f(e0f9)',
+        'q(f[ub:0;4mm])',
+        'r(gh[ob:1;6mm])',
       ];
-      var seed = 140410;
-      int random(int limit) {
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        return seed % limit;
-      }
+      final generator = Random(140410);
+      int random(int limit) => generator.nextInt(limit);
 
       var tokens = <String>['(c3)', ...vocabulary, ...vocabulary];
       String sourceFor(List<String> value) => '$header${value.join(' ')}';

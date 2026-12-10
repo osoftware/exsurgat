@@ -334,6 +334,8 @@ class Gabc {
 
     // set the default clef
     ctxt.activeClef = Clef.defaultClef();
+    ctxt.activeClef!.resetAccidentals();
+    needToEndBrace = null;
 
     final mappings = createAstFromWords(ctxt, words, headerLength);
 
@@ -493,13 +495,19 @@ class Gabc {
   }) {
     final headerLength = GabcHeader.getLength(newGabcSource);
     final source = newGabcSource.substring(headerLength);
-    // always remove the last old mapping since its spacing/trailingSpace is handled specially
-    // mappings.removeLast();
+    final newWords = splitWords(source);
+    // Reparse the former last word if it may no longer have final spacing.
+    var wordsUnchanged = mappings.length == newWords.length;
+    for (var i = 0; wordsUnchanged && i < mappings.length; i++) {
+      wordsUnchanged = mappings[i].source == newWords[i];
+    }
+    if (mappings.isNotEmpty && !wordsUnchanged) {
+      mappings.removeLast();
+    }
 
     final insIdx = insertionIndex ?? -1;
     final oldInsIdx = oldInsertionIndex ?? -1;
 
-    final newWords = splitWords(source);
     final results = diffDescriptorsAndNewWords(mappings, newWords);
 
     int index = 0;
@@ -509,6 +517,8 @@ class Gabc {
     Word mapping;
 
     ctxt.activeClef = Clef.defaultClef();
+    ctxt.activeClef!.resetAccidentals();
+    needToEndBrace = null;
 
     var lastTranslationNeumes = <dynamic>[];
     for (var i = 0; i < results.length; i++) {
@@ -555,28 +565,27 @@ class Gabc {
           }
           for (var k = 0; k < mapping.notations.length; k++) {
             final curNotation = mapping.notations[k];
-            final prevNotation = k > 0 ? mapping.notations[k - 1] : null;
-            final prevIsAccidental =
-                prevNotation != null && prevNotation is Accidental;
-
             if (curNotation is Custos) {
               curNotation.resetDependencies();
             } else if (curNotation is Neume) {
               curNotation.resetDependencies();
             }
 
+            if (curNotation.resetsAccidentalsBefore) {
+              ctxt.activeClef!.resetAccidentals();
+            }
             if (curNotation is Clef) {
               ctxt.activeClef = curNotation;
+              curNotation.resetAccidentals();
             }
 
             if (curNotation is Accidental) {
+              curNotation.pitch = ctxt.activeClef!.staffPositionToPitch(
+                curNotation.staffPosition,
+              );
               ctxt.activeClef?.activeAccidental = curNotation;
             } else if (curNotation is Divider &&
-                    curNotation.resetsAccidentals ||
-                (!prevIsAccidental &&
-                    curNotation.hasLyrics &&
-                    curNotation.lyrics[0].lyricType.index <=
-                        LyricType.beginningSyllable.index)) {
+                curNotation.resetsAccidentals) {
               ctxt.activeClef?.resetAccidentals();
             }
 
@@ -607,7 +616,7 @@ class Gabc {
                   }
                 }
                 note.pitch = ctxt.activeClef!.staffPositionToPitch(
-                  note.staffPosition,
+                  (note.staffPosition - note.staffPositionOffset).round(),
                 );
                 if (note.braceEnd != null &&
                     (note.braceEnd as BracePoint).automatic) {
@@ -673,6 +682,10 @@ class Gabc {
       } else if (resultCode == DiffType.insert) {
         for (var j = 0; j < resultValues.length; j++) {
           wordLength = (resultValues[j] as String).length;
+          if ((resultValues[j] as String).trim().isEmpty) {
+            sourceIndex += wordLength;
+            continue;
+          }
           mapping = createWordFromSource(
             ctxt,
             resultValues[j] as String,
@@ -686,7 +699,7 @@ class Gabc {
               mapping.notations[0] is Clef) {
             elementIndex = -1;
             final elementCount = _elementCountForNotations(mapping.notations);
-            if (insIdx < elementCount) {
+            if (insIdx >= 0 && insIdx < elementCount) {
               mapping = createWordFromSource(
                 ctxt,
                 resultValues[j] as String,
@@ -731,6 +744,7 @@ class Gabc {
     final syllables = parseWord(source, sourceIndex);
     final notations = <ChantNotationElement>[];
     var currSyllable = 0;
+    var resetAccidentals = false;
 
     for (var j = 0; j < syllables.length; j++) {
       final syllable = syllables[j];
@@ -748,6 +762,7 @@ class Gabc {
           RegExp(r'[a-z]', caseSensitive: false).hasMatch(lyricText) &&
           RegExp(r'[a-n]', caseSensitive: false).hasMatch(notationData)) {
         (ctxt.activeClef as Clef).resetAccidentals();
+        resetAccidentals = true;
       }
 
       final items = parseNotations(
@@ -758,6 +773,11 @@ class Gabc {
       );
 
       if (items.isEmpty) continue;
+
+      if (resetAccidentals) {
+        items[0].resetsAccidentalsBefore = true;
+        resetAccidentals = false;
+      }
 
       if (insertionIndex != null && insertionIndex >= 0) {
         insertionIndex -= _elementCountForNotations(items);

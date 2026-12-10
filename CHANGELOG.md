@@ -1,5 +1,8 @@
 ## vNext
 
+* BUGFIX: Make incremental GABC edits match fresh parses for accidentals,
+  clefs, offset notes, empty input, and automatic braces; isolate parser state
+  between chants.
 * PERFORMANCE: Skip unchanged GABC prefixes and suffixes during incremental
   diffing, reuse overlap buffers, avoid temporary line-break lists, and reuse
   mora indices and vowel lookup tables.

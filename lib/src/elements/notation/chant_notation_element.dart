@@ -27,6 +27,9 @@ class ChantNotationElement extends ChantLayoutElement {
   int sourceLength = 0;
   bool? firstOfSyllable;
   bool? firstOfParentheses;
+
+  /// Whether parsing resets accidentals immediately before this notation.
+  bool resetsAccidentalsBefore = false;
   List<Lyric> lyrics = [];
   late ChantScore score;
   late ChantLine line;
