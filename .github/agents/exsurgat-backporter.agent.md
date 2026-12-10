@@ -11,7 +11,7 @@ time. If the task is missing or ambiguous, ask the user to identify it.
 
 ## Board workflow
 
-- Open canvas `exsurgat-backport-board` with this workspace's absolute path as
+- Use canvas `exsurgat-backport-board` with this workspace's absolute path as
   `workspacePath`. Use `get_board` to resolve the full commit SHA and inspect
   the task's column and note. Use `move_task` for updates; never edit private
   board storage directly.
@@ -38,10 +38,12 @@ time. If the task is missing or ambiguous, ask the user to identify it.
   available; add focused tests for new or fixed behavior when necessary. Run
   the smallest relevant test and analysis commands, and update directly
   affected documentation. Report commands and results accurately.
-- Keep classes in small files. Keep text measurement in
+- Keep classes in separate small files. Keep text measurement in
   `TextMeasurementStrategy` and support only canvas and SVG. Preserve
   rendering caches. SVG export need not support element selection or
   highlighting; visual equivalence with exsurge matters, but element and
   class names may differ. Keep immutable user-configurable rendering settings
   in `ChantTheme` and transient rendering state in `ChantContext`.
+- Add a relevant `CHANGELOG.md` entry summarizing the implemented backport and 
+  notable behavior changes.
 - Summarize the implementation, tests, final board column, and any limitations.

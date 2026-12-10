@@ -65,6 +65,7 @@ board. Do not implement the upstream change.
 - SVG export need not support element selection or highlighting.
 - SVG exports should be visually equivalent to exsurge, but element and class
   names may differ.
+- Async layout is not supported.
 - `ChantTheme` is decoupled from `ChantContext`. `ChantTheme` should contain
   user-configurable immutable rendering settings while `ChantContext` should 
   be used for transient rendering state.

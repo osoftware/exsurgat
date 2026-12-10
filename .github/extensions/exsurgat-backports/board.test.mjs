@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { boardFile, fetchCommits, moveTask, readBoard, refreshBoard } from './board.mjs';
 import { startServer } from './server.mjs';
 import { requestTriage } from './triage.mjs';
@@ -45,8 +46,62 @@ test('refresh preserves decisions and concurrent moves do not overwrite each oth
     moveTask(identity, { sha: sha(2), column: 'Done' }, home)
   ]);
   const board = await refreshBoard(identity, home, fakeGitHub([1, 2, 3]));
-  assert.deepEqual(board.tasks.map(task => task.column), ['Triage', 'Done', 'Backlog']);
+  assert.equal(board.tasks.find(task => task.sha === sha(1)).column, 'Triage');
+  assert.equal(board.tasks.find(task => task.sha === sha(2)).column, 'Done');
+  assert.equal(board.tasks.find(task => task.sha === sha(3)).column, 'Backlog');
   await assert.rejects(moveTask(identity, { sha: sha(1), column: 'invalid' }, home));
+});
+
+test('moves append newly processed tasks without reordering other columns', async () => {
+  const key = 'recently-processed-workspace';
+  await refreshBoard(key, home, fakeGitHub([1, 2, 3, 4, 5]));
+  await moveTask(key, { sha: sha(1), column: 'Done' }, home);
+  await moveTask(key, { sha: sha(2), column: 'Done' }, home);
+  await moveTask(key, { sha: sha(3), column: 'Not Applicable' }, home);
+  await moveTask(key, { sha: sha(4), column: 'Not Applicable' }, home);
+  await moveTask(key, { sha: sha(1), column: 'Done', note: 'updated' }, home);
+  const updated = await readBoard(key, home);
+  assert.deepEqual(updated.tasks.filter(task => task.column === 'Done').map(task => task.sha), [sha(1), sha(2)]);
+  assert.deepEqual(updated.tasks.filter(task => task.column === 'Not Applicable').map(task => task.sha), [sha(3), sha(4)]);
+  assert.deepEqual(updated.tasks.filter(task => task.column === 'Backlog').map(task => task.sha), [sha(5)]);
+  await refreshBoard(key, home, fakeGitHub([1, 2, 3, 4, 5, 6]));
+  assert.deepEqual((await readBoard(key, home)).tasks.filter(task => task.column === 'Done').map(task => task.sha), [sha(1), sha(2)]);
+});
+
+test('board renders completed columns in reverse order without reversing backlog', async () => {
+  const elements = new Map();
+  function element() {
+    return {
+      children: [], value: '', content: 'token',
+      append(...children) { this.children.push(...children); },
+      replaceChildren() { this.children = []; },
+      addEventListener() {}
+    };
+  }
+  const document = {
+    querySelector(selector) {
+      if (!elements.has(selector)) elements.set(selector, element());
+      return elements.get(selector);
+    },
+    createElement: element,
+    createTextNode: text => ({ textContent: text })
+  };
+  const task = (number, column) => ({ sha: sha(number), title: `Task ${number}`, column, date: '2026-01-01' });
+  const board = {
+    tasks: [task(1, 'Done'), task(2, 'Done'), task(3, 'Not Applicable'), task(4, 'Not Applicable'),
+      task(5, 'Backlog'), task(6, 'Backlog')],
+    updatedAt: '2026-01-01'
+  };
+  const script = await readFile(new URL('app.js', import.meta.url), 'utf8');
+  runInNewContext(script, {
+    document, setInterval() {}, fetch: async () => ({ ok: true, json: async () => board })
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  const sections = elements.get('#board').children;
+  const titles = index => sections[index].children.slice(1).map(card => card.children[0].textContent);
+  assert.deepEqual(titles(0), ['Task 5', 'Task 6']);
+  assert.deepEqual(titles(4), ['Task 2', 'Task 1']);
+  assert.deepEqual(titles(5), ['Task 4', 'Task 3']);
 });
 
 test('task notes persist across refresh and moves and can be replaced or cleared', async () => {

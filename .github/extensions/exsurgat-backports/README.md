@@ -11,6 +11,8 @@ Use each card's column selector to move it. The agent actions are `get_board`,
 `refresh`, and `move_task` (full commit SHA, column, and optional note). Notes
 are shown on cards; omitting the note preserves it and an empty note clears it.
 The open board periodically reloads changes made by agent actions.
+Done and Not Applicable show the most recently moved tasks first. Older tasks
+without recorded move order appear in reverse of their original board order.
 Invoke the `exsurgat-backport-triage` skill and provide a commit SHA to evaluate
 a task. Bugfix triage can leave an intentionally failing regression test when it
 confirms an unfixed bug; feature and refactor decisions require your approval.

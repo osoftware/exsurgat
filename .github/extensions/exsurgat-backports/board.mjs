@@ -144,11 +144,16 @@ export async function moveTaskWithTransition(identity, input, home) {
   let previousColumn;
   const board = await updateBoard(identity, board => {
     if (!board) throw new Error('Board has not been initialized.');
-    const task = board.tasks.find(item => item.sha === input.sha);
-    if (!task) throw new Error('Commit is not on this board.');
+    const taskIndex = board.tasks.findIndex(item => item.sha === input.sha);
+    if (taskIndex < 0) throw new Error('Commit is not on this board.');
+    const task = board.tasks[taskIndex];
     previousColumn = task.column;
     task.column = input.column;
     if (input.note !== undefined) task.note = input.note;
+    if (previousColumn !== input.column && ['Done', 'Not Applicable'].includes(input.column)) {
+      board.tasks.splice(taskIndex, 1);
+      board.tasks.push(task);
+    }
     return board;
   }, home);
   return { board, previousColumn };

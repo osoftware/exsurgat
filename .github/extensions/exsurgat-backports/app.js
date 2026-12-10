@@ -26,6 +26,7 @@ function render() {
   boardElement.replaceChildren();
   for (const column of columns) {
     const tasks = board.tasks.filter(task => task.column === column);
+    if (column === 'Done' || column === 'Not Applicable') tasks.reverse();
     const section = document.createElement('section');
     const heading = document.createElement('h2');
     heading.textContent = `${column} (${tasks.length})`;
