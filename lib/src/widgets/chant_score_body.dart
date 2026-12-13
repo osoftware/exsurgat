@@ -14,6 +14,9 @@ import '../chant_score.dart';
 import '../chant_theme.dart';
 import '../core.dart';
 import '../elements/annotations.dart';
+import '../elements/chant_line.dart';
+import '../elements/notation/chant_line_break.dart';
+import '../elements/notation/clefs/clef.dart';
 import '../elements/notation/neumes/neume.dart';
 import '../elements/text/drop_cap.dart';
 
@@ -99,7 +102,8 @@ class ChantScoreBody extends StatelessWidget {
 
   /// The page displayed when [arrangement] is [PageArrangement.single].
   ///
-  /// Ignored by other arrangements. Clamped to the valid page range.
+  /// Ignored by other arrangements. Includes the temporary continuation page
+  /// when one is present.
   final int pageIndex;
 
   /// Gap between pages in paginated arrangements.
@@ -222,6 +226,9 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
   final bool _ownsDocument;
   bool _inLayout = false;
   bool _disposed = false;
+  GhostChantLine? _ghostLine;
+  bool _hasContinuationPage = false;
+  double _continuationPageTop = 0;
 
   /// Width used for the last chant-line layout, to skip redundant relayouts.
   double? _lastLineWidth;
@@ -256,6 +263,79 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
   /// The score held by [document].
   ChantScore get score => _document.score;
 
+  int get _displayedPageCount =>
+      score.pages.length + (_hasContinuationPage ? 1 : 0);
+
+  double get _trailingTargetRight {
+    if (_arrangement != .slider ||
+        _tool?.wantsContinuation != true ||
+        score.lines.isEmpty ||
+        score.notations.isEmpty) {
+      return score.lines.isEmpty ? 0 : score.lines.last.staffRight;
+    }
+    final noteheadWidth =
+        _chantContext.glyphPunctumWidth * _chantContext.glyphScaling;
+    return score.notations.last.bounds.right + noteheadWidth * 2;
+  }
+
+  /// The transient continuation staff requested by the active tool, if any.
+  ///
+  /// This line is render-owned and is not included in [score.lines] or
+  /// [score.pages]. Its score-relative geometry is consistent with
+  /// [Tool.pointerToScoreLocal]. It appears for a finite-width staff when
+  /// space is limited or the final notation is an explicit line break.
+  ChantLine? get continuationLine => _ghostLine;
+
+  void _updateContinuationLine() {
+    _ghostLine = null;
+    _hasContinuationPage = false;
+    _continuationPageTop = 0;
+    if (_tool?.wantsContinuation != true ||
+        score.lines.isEmpty ||
+        score.notations.isEmpty) {
+      return;
+    }
+
+    final lastLine = score.lines.last;
+    final remainingWidth =
+        lastLine.staffRight - score.notations.last.bounds.right;
+    final noteheadWidth =
+        _chantContext.glyphPunctumWidth * _chantContext.glyphScaling;
+    if (!lastLine.staffRight.isFinite ||
+        (score.notations.last is! ChantLineBreak &&
+            remainingWidth >= noteheadWidth * 2)) {
+      return;
+    }
+
+    var activeClef = score.startingClef ?? lastLine.startingClef!;
+    for (final notation in score.notations) {
+      if (notation case final Clef clef) activeClef = clef;
+    }
+
+    final nextTop =
+        lastLine.bounds.y -
+        lastLine.origin.y +
+        lastLine.bounds.height +
+        _chantContext.staffInterval * _chantContext.theme.spaceBetweenSystems;
+    final ghostLine = GhostChantLine(
+      score,
+      width: lastLine.staffRight,
+      top: nextTop,
+      activeClef: activeClef,
+    )..performLayout(_chantContext);
+    _ghostLine = ghostLine;
+
+    if (_isPaginated) {
+      final page = score.pages.last;
+      final ghostBottomOnPage =
+          ghostLine.bounds.bottom - ghostLine.origin.y + page.bounds.y;
+      if (ghostBottomOnPage > _contentHeight) {
+        _hasContinuationPage = true;
+        _continuationPageTop = ghostLine.bounds.y - ghostLine.origin.y;
+      }
+    }
+  }
+
   void _handleDocumentChanged() {
     if (_inLayout || _disposed) return;
     markNeedsLayout();
@@ -271,6 +351,7 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
     _tool = value;
     if (_disposed) return;
     _tool?._attachTo(this);
+    markNeedsLayout();
   }
 
   /// Theme to apply on the score.
@@ -296,7 +377,8 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
 
   /// The page displayed when [arrangement] is [PageArrangement.single].
   ///
-  /// Ignored by other arrangements. Clamped to the valid page range.
+  /// Ignored by other arrangements. Includes the temporary continuation page
+  /// when one is present.
   int get pageIndex => _pageIndex;
   set pageIndex(int value) {
     if (value == _pageIndex) return;
@@ -332,17 +414,30 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
       case .auto:
         _layoutScore(constraints.maxWidth);
         score.updateSelection(selection);
+        _updateContinuationLine();
         _inLayout = false;
         _tool?.handleScoreUpdated();
+        final ghostLine = _ghostLine;
         size = constraints.constrain(
-          Size(score.bounds.width, score.bounds.height),
+          Size(
+            score.bounds.width,
+            ghostLine == null || ghostLine.bounds.bottom < score.bounds.height
+                ? score.bounds.height
+                : ghostLine.bounds.bottom,
+          ),
         );
       case .slider:
         _layoutScore(0);
         score.updateSelection(selection);
+        _ghostLine = null;
+        _hasContinuationPage = false;
+        _continuationPageTop = 0;
         _inLayout = false;
         _tool?.handleScoreUpdated();
-        size = Size(score.bounds.width, score.bounds.height);
+        final width = _trailingTargetRight > score.bounds.width
+            ? _trailingTargetRight
+            : score.bounds.width;
+        size = Size(width, score.bounds.height);
       case .single:
       case .row:
       case .column:
@@ -350,9 +445,10 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
         _layoutScore(_contentWidth);
         score.paginate(_contentHeight);
         score.updateSelection(selection);
+        _updateContinuationLine();
         _inLayout = false;
         _tool?.handleScoreUpdated();
-        _layoutPageSlots(score.pages.length);
+        _layoutPageSlots(_displayedPageCount);
         size = constraints.constrain(_paginatedSize);
     }
   }
@@ -438,8 +534,13 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
   /// Total size occupied by the page slots.
   Size get _paginatedSize {
     if (_pageOffsets.isEmpty) return _pageSize;
-    final last = _pageOffsets.last;
-    return Size(last.dx + _pageSize.width, last.dy + _pageSize.height);
+    final width = _pageOffsets
+        .map((slot) => slot.dx + _pageSize.width)
+        .reduce((a, b) => a > b ? a : b);
+    final height = _pageOffsets
+        .map((slot) => slot.dy + _pageSize.height)
+        .reduce((a, b) => a > b ? a : b);
+    return Size(width, height);
   }
 
   @override
@@ -450,16 +551,17 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
     _chantContext.attachCanvas(canvas);
     if (!_isPaginated) {
       score.draw(_chantContext);
+      _ghostLine?.draw(_chantContext);
       canvas.restore();
       return;
     }
     final pages = score.pages;
     final indices = switch (_arrangement) {
-      .single => [_pageIndex.clamp(0, pages.length - 1)],
-      _ => List.generate(pages.length, (i) => i),
+      .single => [_pageIndex.clamp(0, _displayedPageCount - 1)],
+      _ => List.generate(_displayedPageCount, (i) => i),
     };
     for (final i in indices) {
-      final slot = _pageOffsets[i];
+      final slot = _pageOffsets[_arrangement == .single ? 0 : i];
       final decoration = _pageDecoration;
       if (decoration != null) {
         _pagePainter ??= decoration.createBoxPainter(markNeedsPaint);
@@ -470,7 +572,20 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
         slot.dx + _contentOffset.dx,
         slot.dy + _contentOffset.dy,
       );
-      score.drawPage(_chantContext, pages[i]);
+      if (i < pages.length) {
+        score.drawPage(_chantContext, pages[i]);
+        if (i == pages.length - 1 && !_hasContinuationPage) {
+          canvas.save();
+          canvas.translate(score.bounds.x, score.bounds.y + pages[i].bounds.y);
+          _ghostLine?.draw(_chantContext);
+          canvas.restore();
+        }
+      } else {
+        canvas.save();
+        canvas.translate(score.bounds.x, score.bounds.y - _continuationPageTop);
+        _ghostLine?.draw(_chantContext);
+        canvas.restore();
+      }
       canvas.restore();
     }
     canvas.restore();
@@ -483,7 +598,7 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
       if (pageLocal == null) return false;
       final contentLocal = pageLocal - _contentOffset;
       final pageIndex = switch (_arrangement) {
-        .single => _pageIndex.clamp(0, score.pages.length - 1),
+        .single => _pageIndex.clamp(0, _displayedPageCount - 1),
         _ => _pageOffsets.indexWhere(
           (slot) => (slot & _pageSize).contains(position),
         ),
@@ -502,6 +617,17 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
 
   /// Index of the page a hit test is targeting, or null when not paginated.
   int? _hitTestPageIndex;
+
+  double _scoreTopShiftForPage(int? pageIndex) {
+    if (pageIndex == null) return 0;
+    if (_hasContinuationPage && pageIndex == score.pages.length) {
+      return _continuationPageTop;
+    }
+    if (pageIndex >= 0 && pageIndex < score.pages.length) {
+      return -score.pages[pageIndex].bounds.y;
+    }
+    return 0;
+  }
 
   /// Maps a local position to the page-local position for hit testing.
   /// Returns null when the position is outside all page slots.
@@ -528,22 +654,24 @@ class RenderChantScore extends RenderBox implements MouseTrackerAnnotation {
     return pageLocal - _contentOffset;
   }
 
-  /// Converts a global pointer position to score-relative coordinates
-  /// (content-local plus the page's top shift), matching the
-  /// score-relative bounds of chant lines. Returns null when the position is
-  /// outside all page slots in paginated mode.
+  /// Converts a global pointer position to score-relative coordinates,
+  /// matching chant-line and continuation-staff bounds. Returns null when the
+  /// position is outside all page slots in paginated mode.
   Offset? pointerToScoreLocal(Offset globalPosition) {
     final contentLocal = pointerToContentLocal(globalPosition);
     if (contentLocal == null) return null;
     if (!_isPaginated) return contentLocal;
     final local = globalToLocal(globalPosition);
     final pageIndex = switch (_arrangement) {
-      .single => _pageIndex.clamp(0, score.pages.length - 1),
+      .single => _pageIndex.clamp(0, _displayedPageCount - 1),
       _ => _pageOffsets.indexWhere(
         (slot) => (slot & _pageSize).contains(local),
       ),
     };
-    if (pageIndex < 0 || pageIndex >= score.pages.length) return null;
+    if (pageIndex < 0 || pageIndex >= _displayedPageCount) return null;
+    if (_hasContinuationPage && pageIndex == score.pages.length) {
+      return Offset(contentLocal.dx, contentLocal.dy + _continuationPageTop);
+    }
     return Offset(
       contentLocal.dx,
       contentLocal.dy - score.pages[pageIndex].bounds.y,
@@ -594,6 +722,27 @@ class ChantHitTestTarget<T> implements HitTestTarget {
   @override
   bool operator ==(Object other) =>
       other is ChantHitTestTarget && element == other.element;
+}
+
+/// An append hit target after the score's current final notation.
+///
+/// [notationIndex] identifies the current final notation in
+/// [ChantScore.notations] when the hit is tested. Resolve it against the
+/// current score rather than retaining a notation object across reparses.
+/// [position] is the hit position in the score-relative coordinate system
+/// returned by [Tool.pointerToScoreLocal].
+class ChantAppendTarget {
+  /// Creates a target for appending after [notationIndex].
+  const ChantAppendTarget({
+    required this.notationIndex,
+    required this.position,
+  });
+
+  /// Index of the score's final notation when this target was hit.
+  final int notationIndex;
+
+  /// Position of the hit in score-local coordinates.
+  final Offset position;
 }
 
 /// Data about a hit test target collected by [Tool.hitTestElements].
@@ -683,9 +832,10 @@ abstract class Tool {
   /// Chant context of the edited score.
   ChantContext get chantContext => _renderObject!._chantContext;
 
-  /// The page being hit tested, or null when not paginated. Set by
-  /// [RenderChantScore.hitTest] before [hitTestElements] runs; tools should
-  /// scope their hit testing to this page's lines.
+  /// The page being hit tested, or null when not paginated or on the temporary
+  /// continuation page. Set by [RenderChantScore.hitTest] before
+  /// [hitTestElements] runs; tools should scope their hit testing to this
+  /// page's lines.
   ChantScore? get hitTestPage {
     final index = renderObject._hitTestPageIndex;
     if (index == null || index < 0 || index >= score.pages.length) return null;
@@ -694,6 +844,11 @@ abstract class Tool {
 
   /// Override this getter to change the cursor display when this tool is active.
   MouseCursor get cursor => MouseCursor.defer;
+
+  /// Whether this tool requests transient continuation affordances.
+  ///
+  /// Continuation is disabled by default.
+  bool get wantsContinuation => false;
 
   /// Finds score targets at a global position, innermost first.
   ///
@@ -718,7 +873,9 @@ abstract class Tool {
     // Pages share score-relative lines; the page's bounds.y cancels its first
     // line's offset, so shift the position down by -bounds.y to get
     // score-relative coordinates for hit testing.
-    final pageTopShift = page == null ? 0.0 : -page.bounds.y;
+    final pageTopShift = page == null
+        ? renderObject._scoreTopShiftForPage(renderObject._hitTestPageIndex)
+        : -page.bounds.y;
     final globalPosition = Point(position.dx, position.dy + pageTopShift);
     final lines = page?.lines ?? score.lines;
     final hasFrontMatter = page == null || identical(page, score.pages.first);
@@ -828,7 +985,77 @@ abstract class Tool {
           }
         }
 
+        final lastNotation = score.notations.isEmpty
+            ? null
+            : score.notations.last;
+        if (wantsContinuation &&
+            lastNotation != null &&
+            identical(line, score.lines.last) &&
+            globalPosition.x > lastNotation.bounds.right &&
+            globalPosition.x <= line.staffRight) {
+          result.add(
+            ChantHitTestEntry(
+              ChantAppendTarget(
+                notationIndex: score.notations.length - 1,
+                position: Offset(globalPosition.x, globalPosition.y),
+              ),
+              renderObject,
+            ),
+          );
+        }
+
         result.add(ChantHitTestEntry(line, renderObject));
+      }
+    }
+
+    final ghostLine = renderObject.continuationLine;
+    final hitPageIndex = renderObject._hitTestPageIndex;
+    final ghostPageIndex =
+        score.pages.length - (renderObject._hasContinuationPage ? 0 : 1);
+    if (wantsContinuation &&
+        ghostLine != null &&
+        (hitPageIndex == null || hitPageIndex == ghostPageIndex) &&
+        ghostLine.boundsForHitTest.containsPoint(globalPosition)) {
+      result.add(
+        ChantHitTestEntry(
+          ChantAppendTarget(
+            notationIndex: score.notations.length - 1,
+            position: Offset(globalPosition.x, globalPosition.y),
+          ),
+          renderObject,
+        ),
+      );
+      result.add(ChantHitTestEntry(ghostLine, renderObject));
+      result.add(ChantHitTestEntry(score, renderObject));
+      result.add(BoxHitTestEntry(renderObject, position));
+      return true;
+    }
+
+    if (wantsContinuation &&
+        renderObject._arrangement == .slider &&
+        score.lines.isNotEmpty &&
+        score.notations.isNotEmpty) {
+      final line = score.lines.last;
+      final lastNotation = score.notations.last;
+      final lineBounds = line.boundsForHitTest;
+      final appendBounds = lineBounds.copyWith(
+        width: renderObject._trailingTargetRight - lineBounds.x,
+      );
+      if (globalPosition.x > lastNotation.bounds.right &&
+          appendBounds.containsPoint(globalPosition)) {
+        result.add(
+          ChantHitTestEntry(
+            ChantAppendTarget(
+              notationIndex: score.notations.length - 1,
+              position: Offset(globalPosition.x, globalPosition.y),
+            ),
+            renderObject,
+          ),
+        );
+        result.add(ChantHitTestEntry(line, renderObject));
+        result.add(ChantHitTestEntry(score, renderObject));
+        result.add(BoxHitTestEntry(renderObject, position));
+        return true;
       }
     }
 

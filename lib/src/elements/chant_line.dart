@@ -565,20 +565,7 @@ class ChantLine extends ChantLayoutElement {
       );
     }
 
-    final x1 = staffLeft;
-    final x2 = staffRight;
-    double y;
-    for (int i = score.staffLineCount * -2 + 1; i < 0; i += 2) {
-      y = ctxt.staffInterval * i;
-
-      canvas.beginPath(
-          strokeWidth: ctxt.staffLineWeight,
-          color: ctxt.theme.staffLineColor,
-        )
-        ..moveTo(x1, y)
-        ..lineTo(x2, y)
-        ..stroke();
-    }
+    _drawStaffLines(ctxt);
 
     if (layoutInsertionCursor(ctxt) != null) {
       layoutInsertionCursor(ctxt)!.draw(ctxt);
@@ -586,7 +573,7 @@ class ChantLine extends ChantLayoutElement {
 
     for (int i = 0; i < ledgerLines.length; i++) {
       final ledgerLine = ledgerLines[i];
-      y = ctxt.calculateHeightFromStaffPosition(ledgerLine.staffPosition);
+      final y = ctxt.calculateHeightFromStaffPosition(ledgerLine.staffPosition);
 
       canvas.beginPath(
           strokeWidth: ctxt.staffLineWeight,
@@ -620,6 +607,20 @@ class ChantLine extends ChantLayoutElement {
     layoutInsertionPreview(ctxt)?.draw(ctxt);
 
     canvas.restore();
+  }
+
+  void _drawStaffLines(ChantContext ctxt) {
+    final canvas = ctxt.canvas;
+    for (var i = score.staffLineCount * -2 + 1; i < 0; i += 2) {
+      final y = ctxt.staffInterval * i;
+      canvas.beginPath(
+          strokeWidth: ctxt.staffLineWeight,
+          color: ctxt.theme.staffLineColor,
+        )
+        ..moveTo(staffLeft, y)
+        ..lineTo(staffRight, y)
+        ..stroke();
+    }
   }
 
   List<T> getInnerNodes<T>(
@@ -875,9 +876,7 @@ class ChantLine extends ChantLayoutElement {
           newLyric.protrusion = lyric.protrusion;
           // Keep the hidden original finite so it remains valid in SVG.
           // A later layout recalculates its position.
-          lyric.bounds = lyric.bounds.copyWith(
-            y: 9007199254740991.0,
-          );
+          lyric.bounds = lyric.bounds.copyWith(y: 9007199254740991.0);
           return newLyric;
         }).toList();
         double minX = beginningLyrics
@@ -2345,4 +2344,69 @@ class LedgerLinePos {
   int staffPosition;
 
   LedgerLinePos(this.x1, this.x2, this.staffPosition);
+}
+
+/// A transient continuation staff owned by an editable score render object.
+class GhostChantLine extends ChantLine {
+  GhostChantLine(
+    super.score, {
+    required this._width,
+    required this._top,
+    required this._activeClef,
+  });
+
+  final double _width;
+  final double _top;
+  final Clef _activeClef;
+
+  @override
+  void performLayout(ChantContext ctxt) {
+    staffLeft = 0;
+    staffRight = _width;
+    notationsStartIndex = score.notations.length;
+    numNotationsOnLine = 0;
+    startingClef = _activeClef.clone()..line = this;
+    startingClef!.performLayout(ctxt);
+    startingClef!.bounds = startingClef!.bounds.copyWith(x: staffLeft);
+    super.performLayout(ctxt);
+    bounds = bounds.copyWith(y: -notationBounds.y + _top);
+  }
+
+  @override
+  void draw(ChantContext ctxt) {
+    final canvas = ctxt.canvas;
+    final top = ctxt.staffInterval * (score.staffLineCount * -2 + 1);
+    final bottom = -ctxt.staffInterval;
+    final verticalPadding = ctxt.staffLineWeight;
+    final staffBounds = ui.Rect.fromLTRB(
+      staffLeft,
+      top - verticalPadding,
+      staffRight,
+      bottom + verticalPadding,
+    );
+
+    canvas.save();
+    canvas.translate(bounds.x, bounds.y);
+    canvas.saveLayer(staffBounds, ui.Paint());
+    _drawStaffLines(ctxt);
+    startingClef?.draw(ctxt);
+    canvas.drawRect(
+      staffBounds,
+      ui.Paint()
+        ..blendMode = ui.BlendMode.dstIn
+        ..shader = ui.Gradient.linear(
+          staffBounds.topLeft,
+          staffBounds.topRight / 2,
+          [
+            const ui.Color.fromRGBO(255, 255, 255, 0.3),
+            const ui.Color(0x00FFFFFF),
+          ],
+        ),
+    );
+    canvas.restore();
+
+    layoutInsertionCursor(ctxt)?.draw(ctxt);
+    layoutInsertionPreview(ctxt)?.draw(ctxt);
+    canvas.restore();
+  }
 }

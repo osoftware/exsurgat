@@ -1,5 +1,8 @@
 ## vNext
 
+* FEATURE: `Tool` can now request `ChantScoreBody` to render extra 
+  `GhostChantLine` when the last `ChantLine` is nearly full, facilitating
+  space for insertion after the last neume.
 * BUGFIX: Read Gregorio `<eu>`, `<nlba>`, `<clear>`, and `<pr>` lyric controls
   instead of rendering them as text.
 * BUGFIX: Read Gregorio multi-line GABC header values and recognize `%%+`

@@ -19,6 +19,13 @@ class _RecordingTool extends Tool {
   }
 }
 
+class _ContinuationTool extends _RecordingTool {
+  _ContinuationTool({required this.wantsContinuation});
+
+  @override
+  final bool wantsContinuation;
+}
+
 class _LifecycleTool extends Tool {
   final attachedDocuments = <ChantDocument>[];
   final detachedDocuments = <ChantDocument>[];
@@ -92,6 +99,90 @@ void main() {
       ),
     );
   }
+
+  Offset appendPosition(Tool tool) {
+    final line = tool.score.lines.last;
+    final lastNotation = tool.score.notations.last;
+    return tool.renderObject.localToGlobal(
+      Offset(
+        line.bounds.x + lastNotation.bounds.right + 1,
+        line.bounds.y + line.bounds.height / 2 - line.origin.y,
+      ),
+    );
+  }
+
+  testWidgets('continuation is disabled by default and scoped to each view', (
+    tester,
+  ) async {
+    final document = ChantDocument.fromSource('mode:5\n%%\nA(c)');
+    final enabled = _ContinuationTool(wantsContinuation: true);
+    final disabled = _RecordingTool();
+
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
+          children: [
+            SizedBox(
+              width: 300,
+              height: 400,
+              child: ChantScoreBody.editable(
+                key: const ValueKey('enabled'),
+                document: document,
+                tool: enabled,
+              ),
+            ),
+            SizedBox(
+              width: 300,
+              height: 400,
+              child: ChantScoreBody.editable(
+                key: const ValueKey('disabled'),
+                document: document,
+                tool: disabled,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_RecordingTool().wantsContinuation, isFalse);
+    final enabledTargets = enabled.hitTestAt(appendPosition(enabled));
+    final disabledTargets = disabled.hitTestAt(appendPosition(disabled));
+    expect(
+      enabledTargets.map((target) => target.element),
+      contains(isA<ChantAppendTarget>()),
+    );
+    expect(
+      disabledTargets.map((target) => target.element),
+      isNot(contains(isA<ChantAppendTarget>())),
+    );
+  });
+
+  testWidgets('switching to a tool without continuation removes its target', (
+    tester,
+  ) async {
+    final document = ChantDocument.fromSource('mode:5\n%%\nA(c)');
+    final enabled = _ContinuationTool(wantsContinuation: true);
+    await showScore(tester, document, enabled);
+
+    expect(
+      enabled
+          .hitTestAt(appendPosition(enabled))
+          .map((target) => target.element),
+      contains(isA<ChantAppendTarget>()),
+    );
+
+    final disabled = _RecordingTool();
+    await showScore(tester, document, disabled);
+    expect(
+      disabled
+          .hitTestAt(appendPosition(disabled))
+          .map((target) => target.element),
+      isNot(contains(isA<ChantAppendTarget>())),
+    );
+  });
 
   testWidgets('base tool handles tap and hover with ordered targets', (
     tester,
