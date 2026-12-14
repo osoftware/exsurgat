@@ -1,8 +1,19 @@
-## vNext
+## 0.5.0
 
 * FEATURE: `Tool` can now request `ChantScoreBody` to render extra 
   `GhostChantLine` when the last `ChantLine` is nearly full, facilitating
   space for insertion after the last neume.
+* FEATURE: Apply GABC `0`/`9` pitch nudges only under Chi-Rho clefs and map
+  Chi-Rho staff positions chromatically; recalculate retained notes and
+  automatic custodes when clef context changes.
+* FEATURE: Support Gregorio soft accidentals (`X`, `Y`, and `##`) with
+  line-aware visibility.
+* FEATURE: Configure negative glyph fill with `ChantTheme.negativeFillColor`
+  and the `negative-fill-color` GABC header.
+* FEATURE: Support `language` header.
+* FEATURE: Render `<tt>` markup in monospace and support Gregorio `<sp>`
+  specials with default mappings, including ties and zero-width hyphen.
+* FEATURE: Decouple staff height from glyph size.
 * BUGFIX: Read Gregorio `<eu>`, `<nlba>`, `<clear>`, and `<pr>` lyric controls
   instead of rendering them as text.
 * BUGFIX: Read Gregorio multi-line GABC header values and recognize `%%+`
@@ -10,14 +21,9 @@
 * BUGFIX: Under Chi-Rho clefs, notes on spaces without an explicit `9` now
   use the bottom of the space (as if marked `0`); midpoint pitch conversion
   rounds down.
-* FEATURE: Apply GABC `0`/`9` pitch nudges only under Chi-Rho clefs and map
-  Chi-Rho staff positions chromatically; recalculate retained notes and
-  automatic custodes when clef context changes.
 * BUGFIX: Use the correct XMLNS namespace URI.
 * BUGFIX: Close open braces at an explicit custos ending the score without
   indexing past the final notation.
-* TEST: Add canvas and SVG rendering goldens adapted from upstream, including
-  scaled canvas output for the tree zoom case.
 * BUGFIX: Prevent a crash when rendering an accented curly brace.
 * BUGFIX: Export resized lyric text to SVG without a missing-font-size crash.
 * BUGFIX: Preserve repeated lyrics after a double bar when a line wraps.
@@ -30,20 +36,8 @@
 * BUGFIX: Make incremental GABC edits match fresh parses for accidentals,
   clefs, offset notes, empty input, and automatic braces; isolate parser state
   between chants.
-* PERFORMANCE: Skip unchanged GABC prefixes and suffixes during incremental
-  diffing, reuse overlap buffers, avoid temporary line-break lists, and reuse
-  mora indices and vowel lookup tables.
 * BUGFIX: Keep source indices correct for note-attached above-line text after
   incremental GABC edits.
-* PERFORMANCE: Cache text measurements.
-* FEATURE: Support Gregorio soft accidentals (`X`, `Y`, and `##`) with
-  line-aware visibility.
-* FEATURE: Configure negative glyph fill with `ChantTheme.negativeFillColor`
-  and the `negative-fill-color` GABC header.
-* FEATURE: Support `language` header.
-* FEATURE: Render `<tt>` markup in monospace and support Gregorio `<sp>`
-  specials with default mappings, including ties and zero-width hyphen.
-* FEATURE: Decouple staff height from glyph size.
 * BUGFIX: Draw pes quassus lines once and calculate neume bounds from
   positioned connecting lines and inclinata stems.
 * BUGFIX: Refresh staff-dependent text sizes whenever staff scaling changes.
@@ -52,6 +46,12 @@
 * BUGFIX: Avoid rendering an explicit ending custos twice.
 * BUGFIX: Preserve text and explicit line breaks when wrapping text across
   multiple lines.
+* PERFORMANCE: Skip unchanged GABC prefixes and suffixes during incremental
+  diffing, reuse overlap buffers, avoid temporary line-break lists, and reuse
+  mora indices and vowel lookup tables.
+* PERFORMANCE: Cache text measurements.
+* TEST: Add canvas and SVG rendering goldens adapted from upstream, including
+  scaled canvas output for the tree zoom case.
 
 ## 0.4.1
 
