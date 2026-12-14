@@ -3,6 +3,8 @@ import 'dart:ui' show TextAlign;
 
 import 'package:exsurgat/exsurgat.dart';
 import 'package:exsurgat/internals.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride, TargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -192,6 +194,62 @@ Ky(gh)ri(gf)e(e.) e(gvFD)le(ghg)í(gfe)son(f.) (,)
     expect(TextElement.parseSpansFromText(ctxt, 'a<br>b').visibleText, 'a\nb');
   });
 
+  test('Gregorio generic specials use defaults and preserve unknown text', () {
+    final ctxt = ChantContext();
+    final parsed = TextElement.parseSpansFromText(
+      ctxt,
+      r'De<sp>ut</sp>us De<sp>ot</sp>us De<sp>dt</sp>us ex<sp>-</sp>cel '
+      r'<sp>+</sp><sp>\</sp><sp>&</sp><sp>#</sp><sp>_</sp><sp>%</sp> '
+      r'a<sp>unknown</sp>b <sp>\</sp><sp>ae</sp><sp>OE</sp><sp>~</sp>',
+    );
+
+    expect(
+      parsed.visibleText,
+      'De‿us De⁀us De⁀‿us excel †\\&#_% '
+      r'aunknownb \æŒ∼',
+    );
+  });
+
+  test('Gregorio specials are configurable and can use symbol styling', () {
+    final ctxt = ChantContext()
+      ..specials['ut'] = '_'
+      ..specials['custom-star'] = '*'
+      ..specials['custom-plus'] = '+'
+      ..asteriskProperties['fill'] = 'asterisk-fill'
+      ..plusProperties['fill'] = 'plus-fill';
+    final parsed = TextElement.parseSpansFromText(
+      ctxt,
+      'De<sp>ut</sp>us <sp>custom-star</sp><sp>custom-plus</sp>',
+    );
+
+    expect(parsed.visibleText, 'De_us *+');
+    expect(
+      parsed.spans.singleWhere((span) => span.text == '*').properties['fill'],
+      'asterisk-fill',
+    );
+    expect(
+      parsed.spans.singleWhere((span) => span.text == '+').properties['fill'],
+      'plus-fill',
+    );
+  });
+
+  test(
+    '<tt> uses monospace and <sp>_</sp> stays literal inside italic markup',
+    () {
+      final ctxt = ChantContext();
+      final parsed = TextElement.parseSpansFromText(
+        ctxt,
+        '_it<sp>_</sp>al_ <tt>fixed</tt>',
+      );
+
+      expect(parsed.visibleText, 'it_al fixed');
+      expect(parsed.spans[0].activeTags, ['i']);
+      expect(parsed.spans[1].activeTags, ['i']);
+      expect(parsed.spans.last.activeTags, ['tt']);
+      expect(parsed.spans.last.properties['font-family'], 'monospace');
+    },
+  );
+
   test('source mappings cover normalized and transformed visible text', () {
     final ctxt = ChantContext();
     const source = '<b>A  B</b><v>{greextra}{Cross}</v><br>é';
@@ -308,5 +366,23 @@ Ky(gh)ri(gf)e(e.) e(gvFD)le(ghg)í(gfe)son(f.) (,)
         fontSize: 20,
       ),
     );
+  });
+
+  test('monospace resolves to the platform default on Windows and macOS', () {
+    final originalPlatform = debugDefaultTargetPlatformOverride;
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = originalPlatform;
+    });
+
+    void expectMonospaceFamily(TargetPlatform platform, String family) {
+      debugDefaultTargetPlatformOverride = platform;
+      final ctxt = ChantContext();
+      final parsed = TextElement.parseSpansFromText(ctxt, '<tt>fixed</tt>');
+      expect(parsed.spans.single.properties['font-family'], family);
+    }
+
+    expectMonospaceFamily(TargetPlatform.windows, 'Consolas');
+    expectMonospaceFamily(TargetPlatform.macOS, 'Menlo');
+    expectMonospaceFamily(TargetPlatform.linux, 'monospace');
   });
 }

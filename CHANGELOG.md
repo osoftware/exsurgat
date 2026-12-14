@@ -41,6 +41,8 @@
 * FEATURE: Configure negative glyph fill with `ChantTheme.negativeFillColor`
   and the `negative-fill-color` GABC header.
 * FEATURE: Support `language` header.
+* FEATURE: Render `<tt>` markup in monospace and support Gregorio `<sp>`
+  specials with default mappings, including ties and zero-width hyphen.
 * FEATURE: Decouple staff height from glyph size.
 * BUGFIX: Draw pes quassus lines once and calculate neume bounds from
   positioned connecting lines and inclinata stems.

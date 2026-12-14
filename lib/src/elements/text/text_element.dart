@@ -217,7 +217,7 @@ abstract class TextElement extends ChantLayoutElement {
     final markupRegex = RegExp(
       r'(<br/?>)|<v>([\s\S]*?)(?:<\/v>|$)|(\*)(?=\s*\*|[^*]*(?:$|<v>))|(\+)|<sp>(?:(~)|('
       "'"
-      r')?([ao]e|[æœaeiouy])|([arv])\/)<\/sp>|([arv])\/\.|([℣℟])\.?|(?:([*_^%])|<(\/)?([bceiuv]|ul|sc|font)(?:\s+(?:family="([^"]+)"|fill="([^"]+)"|class="([^"]+)"))*>)(?=(?:(.+?)(?:\11|<\/\13>))?)',
+      r')?([ao]e|[æœaeiouy])|([arv])\/)<\/sp>|([arv])\/\.|([℣℟])\.?|(?:([*_^%])|<(\/)?([bceiuv]|ul|sc|tt|font)(?:\s+(?:family="([^"]+)"|fill="([^"]+)"|class="([^"]+)"))*>)(?=(?:(.+?)(?:\11|<\/\13>))?)|<sp>([^<]*?)<\/sp>',
       caseSensitive: false,
     );
     final vTagRegex = RegExp(
@@ -253,6 +253,7 @@ abstract class TextElement extends ChantLayoutElement {
       final fill = match.group(15);
       final cssClass = match.group(16);
       final enclosedText = match.group(17);
+      final gregorioSpecial = match.group(18);
 
       final specialChar = specialCharSp ?? specialCharSlash ?? specialCharVbar;
 
@@ -374,6 +375,30 @@ abstract class TextElement extends ChantLayoutElement {
           match.start,
           match.end,
         );
+      } else if (gregorioSpecial != null) {
+        closeCurrentSpan(match);
+        final specialText = ctxt.specials.containsKey(gregorioSpecial)
+            ? ctxt.specials[gregorioSpecial]!
+            : gregorioSpecial;
+        if (specialText == '*') {
+          closeSpan(
+            ctxt.specialCharText('*'),
+            match.start,
+            ctxt.asteriskProperties,
+            match.start,
+            match.end,
+          );
+        } else if (specialText == '+') {
+          closeSpan(
+            ctxt.specialCharText('+'),
+            match.start,
+            ctxt.plusProperties,
+            match.start,
+            match.end,
+          );
+        } else {
+          closeSpan(specialText, match.start, null, match.start, match.end);
+        }
       } else {
         // otherwise we're dealing with matching markup delimeters
         if (markupSymbol == '*') {

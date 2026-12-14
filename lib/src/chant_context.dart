@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:xml/xml.dart';
 
 import 'chant_theme.dart';
@@ -13,8 +14,8 @@ import 'elements/text/text_element.dart';
 import 'glyphs.dart';
 import 'language.dart';
 import 'quick_svg.dart';
-import 'text_measurer.dart';
 import 'text_measurement_cache.dart';
+import 'text_measurer.dart';
 
 /// [ChantContext] manages theming and internal state necessary for layout and rendering.
 class ChantContext {
@@ -43,6 +44,13 @@ class ChantContext {
       'c': {'class': 'rubric'},
       'sc': {
         'font-variant': [FontFeature('smcp')],
+      },
+      'tt': {
+        'font-family': switch (defaultTargetPlatform) {
+          .windows => 'Consolas',
+          .macOS => 'Menlo',
+          _ => 'monospace',
+        },
       },
       'v': {},
       'e': {
@@ -92,6 +100,24 @@ class ChantContext {
     '℟': 'r',
     '+': '+',
     '*': '*',
+  };
+
+  /// Default display values for Gregorio's generic `<sp>` specials.
+  ///
+  /// Specials already drawn by the parser, including ligatures, accented
+  /// vowels, `A/`, `R/`, `V/`, and `~`, are not included here.
+  final Map<String, String> specials = {
+    '*': '*',
+    '+': '†',
+    '-': '',
+    '\\': '\\',
+    '&': '&',
+    '#': '#',
+    '_': '_',
+    '%': '%',
+    'ot': '⁀',
+    'ut': '‿',
+    'dt': '⁀‿',
   };
   final Map<String, dynamic> plusProperties = {};
   final Map<String, dynamic> asteriskProperties = {};
